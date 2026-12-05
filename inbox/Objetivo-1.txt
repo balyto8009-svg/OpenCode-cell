@@ -1,0 +1,51 @@
+Trabajo en una agencia que se dedica a enviar paquetes desde Miami a Holguin y la gestion es muy mediocre: te explico... Los paquetes se 
+reciben en la agencia en Miami, el cliente da su nombre, direccion y telefono, describe el contenido del paquete que desea enviar y da 
+el nombre y dos apellidos, el telefono o los telefonos, en caso de tener mas de uno o tener un telefono fijo y la direccion exacta. 
+Este paquete se clasifica de acuerdo al contenido (alimentos, medicamentos, ropa, electrodomesticos y otros) y se pesa, cada clasificacion 
+tiene su tarifa de envio, de acuerdo a la clasificacion y al peso se calcula la tarifa. Al cliente se le hace una factura con todos los datos 
+y se le informa la fecha de envio y la fecha aproximada de entrega al destinatario. 
+En la agencia, al llegar el dia de envio (que es via aerea con 2 frecuencias semanales) se hacen varios bultos o maletines con los diferentes 
+paquetes de cada cliente hasta llegar a un peso aproximado de 50 kilogramos, se documenta en que maletin va cada paquete mediante una fotografia, 
+esta se envia al personal de la agencia que se encuentra en holguin y que recibe los bultos, luego se abre cada bulto y se separan los paquetes 
+por destinatario y se procede a su entrega en dependencia de la direccion proporcionada. Al realizar la entrega se realiza otra foto como constancia 
+de entrega y se envia a la sede de la agencia.
+
+Quiero crear una aplicación de escritorio para la gestión de las sedes (Miami y Holguín) y una aplicación Android para el trabajo en campo
+y las entregas. Ambas deben funcionar offline y sincronizarse con una base de datos en Supabase para almacenar todos los datos, corregir
+algunos errores y humanizar el trabajo de los obreros de la agencia.
+En la sede de Miami:
+El cliente al llegar y registrarse con su nombre, apellidos, telefono y domicilio vincule al destinatario con dicho 
+cliente. 
+El destinatario debe tener nombre, dos apellidos, caqrne de identidad, telefono o telefonos, domicilio exacto, provincia, municipio, 
+reparto, una referencia para la direccion y un mapa donde el cliente pueda marcar la ubicacion del destinatario (latitud y longitud).
+El paquete debe constar con la descripcion de su contenido, clasificacion, peso por categoria, peso total y foto del paquete cuando 
+este listo para enviar. A dicho paquete se le debe asignar un codigo automatico.
+La factura debe incluir e logo y los datos de la empresa en el borde superior izquierdo, en el borde superior derecho el codigo asignado, 
+la fecha de recepcion, la fecha de envio, el peso por categoria, el peso total y la tarifa total; debajo los datos del destinatario a 
+la izquierda y los del cliente a la derecha, los telefonos deben vincularse a la aplicacion de llamadas del mobil para un marcado 
+directo en caso de abrir la factura en android; debajo la descripcion del contenido del paquete desglosado por categorias; al pie de la 
+hoja se pondra un vinculo al mapa con las coordenadas del domicilio del destinatario, un vinculo para abrir dichas coordenadas con la 
+aplicacion de mapas de android y un mensje de agradecimiento por elegirnos como su agencia de envios.
+Cuando se van a hacer los bultos o maletine se debe generar un codigo para cada maletin, imprimible para poder ponerselo a los 
+maletines ycada paquete en el debe heredar dicho codigo.
+
+En la sede de Holguin:
+Al tener la fecha y hora de llegada del vuelo, se recogen los bultos en el aeropuerto y se transportan a la sede, alli se lee el 
+codigo de cada bulto para identificarlos y se sacan los paquetes.
+Al tener la ubicacion exacta de cada destinatario quiero que la aplicacion me divida los paquetes por reparto para hacer las entregas 
+mas rapidas. Al realizar una entrega que se pueda hacer una foto de dicha entrega desde la misma aplicacion para que quede almacenada 
+como evidencia de entrega, dicha foto debe tener el mensaje de entregado, el dia, la fecha y hora en que fue tomada.
+
+Tambien quiero que la aplicacion Android sirva para el trabajo en campo: mapear todos los destinatarios en un mapa offline estilo Locus Map,
+filtrar los paquetes por fecha y por reparto, consultar y actualizar los datos aunque no haya conexión (sincronizando después con Supabase),
+registrar las entregas con su foto y sello de tiempo, y almacenar todos los datos del destinatario en un gpx para su uso futuro.
+
+Enfoque offline y sincronización:
+- La aplicacion de escritorio se usara en las sedes para registrar clientes, destinatarios, paquetes, facturas y bultos, y consultar lo que
+  llega a Holguin; la aplicacion Android se usara para recibir, separar por reparto, entregar y mapear, incluso sin internet.
+- Ambas guardan los datos localmente cuando no hay conexión y los envian/reciben de Supabase al recuperarla, controlando los conflictos para
+  no perder información ni duplicar registros.
+
+Quiero que me ayudes a crear dichas aplicaciones de escritorio y Android con todo lo que lleva, paso por paso: estructura, backend, base de
+datos en Supabase con sus relaciones y modelos, formularios, validaciones, diseño de interfaz para escritorio y para Android, mecanismo de
+trabajo offline y sincronización con la base de datos, y todo lo necesario.

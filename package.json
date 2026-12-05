@@ -1,0 +1,17 @@
+{
+  "name": "agencia-envios",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/desktop"
+  ],
+  "scripts": {
+    "dev": "npm --workspace @agencia/desktop run dev",
+    "build": "npm --workspace @agencia/desktop run build",
+    "tauri:dev": "npm --workspace @agencia/desktop run tauri dev",
+    "tauri:build": "npm --workspace @agencia/desktop run tauri build",
+    "test": "npm --workspace @agencia/shared run test",
+    "typecheck": "npm --workspace @agencia/shared run typecheck"
+  }
+}

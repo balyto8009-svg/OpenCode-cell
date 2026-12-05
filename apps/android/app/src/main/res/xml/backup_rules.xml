@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude
+        domain="file"
+        path="entregas/" />
+    <exclude
+        domain="file"
+        path="maps/" />
+    <exclude
+        domain="file"
+        path="exports/" />
+</full-backup-content>

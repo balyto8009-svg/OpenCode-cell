@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude
+            domain="file"
+            path="entregas/" />
+        <exclude
+            domain="file"
+            path="maps/" />
+        <exclude
+            domain="file"
+            path="exports/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude
+            domain="file"
+            path="entregas/" />
+        <exclude
+            domain="file"
+            path="maps/" />
+        <exclude
+            domain="file"
+            path="exports/" />
+    </device-transfer>
+</data-extraction-rules>
