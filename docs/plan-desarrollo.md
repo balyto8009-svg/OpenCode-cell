@@ -25,6 +25,10 @@ La web y PostgreSQL local quedan descartados. Todo el flujo de negocio del docum
 
 `tariffs` guarda la tarifa por categoría y rango de peso. `app_settings` guarda parámetros (peso máximo por bulto, frecuencia de vuelos, etc.).
 
+La migración Miami305 agrega `staff`, `provinces`, `municipalities`,
+`exchange_rates`, `invoice_payments`, `remittances`, `combos`, `combo_items`,
+`combo_orders`, `tracking_events` y `notifications`.
+
 ## Fases
 
 ### Fase 1 — Cimientos
@@ -67,6 +71,23 @@ Decisiones concretas de la fase 4:
 - [ ] Pruebas unitarias de cálculo de tarifas y sincronización.
 - [ ] Pruebas de integración con Supabase de prueba.
 - [ ] Instalador Windows y APK firmado.
+
+## Fase 6 — Migración Miami305 (Opción A)
+
+Se usa el repo `balyto8009-svg/FreeBuff` (Miami305) como fuente de dominio,
+estructura y flujos. No se clona su backend Django ni se crea un sistema
+paralelo. El detalle está en `docs/migracion-miami305.md`.
+
+- [x] Documento de migración, mapeo de módulos y fases.
+- [x] Migración `0004_miami305_foundation.sql` con catálogos, remesas, combos,
+  tracking, notificaciones, pagos y campos de vuelo/entrega.
+- [x] Tipos compartidos y cálculo de remesas con pruebas.
+- [ ] Revisar la migración en un Supabase de prueba.
+- [ ] Pantallas de remesas y combos en escritorio.
+- [ ] Pantallas de remesas y combos en Android.
+- [ ] Importación de datos saneados desde Miami305.
+- [ ] Reportes, notificaciones y RLS por rol.
+- [ ] Importador de facturas/OCR.
 
 ## Requisitos previos para el entorno de desarrollo
 

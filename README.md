@@ -47,6 +47,24 @@ Todos los datos se guardan en el equipo (IndexedDB) y la app funciona sin intern
 
 Detalles y limitaciones en `apps/android/README.md`.
 
+## Migración desde Miami305 (Opción A)
+
+La app evoluciona usando el repo `balyto8009-svg/FreeBuff` (Miami305) como
+fuente de dominio, no como segundo backend. El plan, el mapeo de datos y las
+fases están en `docs/migracion-miami305.md`.
+
+Ya está preparado:
+
+- Migración `supabase/migrations/0004_miami305_foundation.sql`: personal/roles,
+  provincias, municipios, tasas de cambio, pagos de factura, remesas, combos,
+  tracking, notificaciones y campos de vuelo/entrega.
+- Tipos compartidos para las entidades nuevas.
+- Cálculo de remesas (`costo`, `total`, `monto a entregar`) con pruebas.
+- Catálogo inicial de provincias y municipio Holguín.
+
+Todavía no están hechas las pantallas de remesas/combos ni la importación de
+datos reales. Esas son las siguientes fases.
+
 ## Requisitos
 
 - Node.js 20 o superior y npm.
@@ -88,6 +106,7 @@ Requiere JDK 17, Android SDK 35 y `local.properties`. La app Android tampoco se 
    - `supabase/migrations/0001_init.sql`
    - `supabase/migrations/0002_operations_sync.sql`
    - `supabase/migrations/0003_storage.sql`
+   - `supabase/migrations/0004_miami305_foundation.sql`
 3. Edita las tarifas de ejemplo en `0001_init.sql` con los precios reales antes de usarlas en producción.
 4. Copia la URL del proyecto y la clave `anon` en **Ajustes → Supabase** dentro de la app.
 

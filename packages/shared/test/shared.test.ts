@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import { compactDate, generateBagCode, generatePackageCode, invoiceNumberFromPackage } from "../src/codes.ts";
 import { calculateInvoice, lbToKg, pickTariff, roundMoney } from "../src/tariffs.ts";
+import { calculateRemittance } from "../src/remesas.ts";
 import { orderOutbox, resolveConflict, type OutboxEntry } from "../src/sync.ts";
 import type { Tariff } from "../src/types.ts";
 
@@ -87,6 +88,37 @@ test("resolveConflict: gana el updated_at más reciente y empate va al servidor"
   assert.equal(resolveConflict("2026-01-01T00:00:01Z", "2026-01-01T00:00:00Z"), "local");
   assert.equal(resolveConflict("2026-01-01T00:00:00Z", "2026-01-01T00:00:01Z"), "remote");
   assert.equal(resolveConflict("2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z"), "equal");
+});
+
+test("calculateRemittance calcula costo, total y entrega en CUP", () => {
+  const quote = calculateRemittance(100, 15, 300, "CUP");
+  assert.equal(quote.amountUsd, 100);
+  assert.equal(quote.feeUsd, 15);
+  assert.equal(quote.totalUsd, 115);
+  assert.equal(quote.deliveredAmount, 30000);
+  assert.equal(quote.warnings.length, 0);
+});
+
+test("calculateRemittance entrega USD sin tasa y advierte si falta la tasa", () => {
+  const usd = calculateRemittance(200, 10, null, "USD");
+  assert.equal(usd.feeUsd, 20);
+  assert.equal(usd.totalUsd, 220);
+  assert.equal(usd.deliveredAmount, 200);
+  assert.equal(usd.warnings.length, 0);
+
+  const cup = calculateRemittance(200, 10, null, "CUP");
+  assert.equal(cup.deliveredAmount, null);
+  assert.equal(cup.warnings.length, 1);
+});
+
+test("calculateRemittance corrige montos y porcentajes inválidos", () => {
+  const quote = calculateRemittance(-50, 150, -1, "CUP");
+  assert.equal(quote.amountUsd, 0);
+  assert.equal(quote.feePercent, 100);
+  assert.equal(quote.feeUsd, 0);
+  assert.equal(quote.totalUsd, 0);
+  assert.equal(quote.deliveredAmount, null);
+  assert.equal(quote.warnings.length, 3);
 });
 
 test("orderOutbox respeta el orden de dependencias", () => {

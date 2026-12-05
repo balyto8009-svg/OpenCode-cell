@@ -1,7 +1,7 @@
 // Catálogo inicial compartido. Los IDs coinciden con supabase/migrations/0001_init.sql
 // para que el mismo dato signifique lo mismo en todos los dispositivos offline.
 
-import type { Category, Tariff } from "./types.ts";
+import type { Category, Municipality, Province, Tariff } from "./types.ts";
 
 const SEED_TIME = "2024-01-01T00:00:00Z";
 
@@ -77,6 +77,37 @@ export const SEED_TARIFFS: Tariff[] = [
     currency: "USD",
     effective_from: "2024-01-01",
     effective_to: null,
+    active: true,
+  },
+];
+
+/** Catálogo de provincias de Cuba. Los costos se configuran en la agencia. */
+export const SEED_PROVINCES: Province[] = [
+  { ...syncable("10000000-0000-4000-8000-000000000001"), code: "PRI", name: "Pinar del Río", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000002"), code: "ART", name: "Artemisa", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000003"), code: "MAY", name: "Mayabeque", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000004"), code: "HAB", name: "La Habana", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000005"), code: "MTZ", name: "Matanzas", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000006"), code: "CFG", name: "Cienfuegos", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000007"), code: "VCL", name: "Villa Clara", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000008"), code: "SSP", name: "Sancti Spíritus", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000009"), code: "CAV", name: "Ciego de Ávila", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000010"), code: "CMG", name: "Camagüey", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000011"), code: "LTU", name: "Las Tunas", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000012"), code: "HOL", name: "Holguín", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000013"), code: "GRM", name: "Granma", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000014"), code: "SCU", name: "Santiago de Cuba", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000015"), code: "GTM", name: "Guantánamo", shipping_cost_usd: 0, active: true },
+  { ...syncable("10000000-0000-4000-8000-000000000016"), code: "IJV", name: "Isla de la Juventud", shipping_cost_usd: 0, active: true },
+];
+
+/** Municipio inicial; el resto se importará del catálogo de Miami305. */
+export const SEED_MUNICIPALITIES: Municipality[] = [
+  {
+    ...syncable("20000000-0000-4000-8000-000000000001"),
+    province_id: "10000000-0000-4000-8000-000000000012",
+    code: "HLG",
+    name: "Holguín",
     active: true,
   },
 ];
