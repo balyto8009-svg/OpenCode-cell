@@ -19,7 +19,7 @@ export function Settings() {
 
   const pending = useLiveQuery(() => db.outbox.orderBy("clientUpdatedAt").reverse().toArray(), []);
   const counts = useLiveQuery(async () => {
-    const [customers, recipients, packages, bags, invoices, remittances, combos, comboOrders] = await Promise.all([
+    const [customers, recipients, packages, bags, invoices, remittances, combos, comboOrders, trackingEvents, notifications] = await Promise.all([
       db.customers.count(),
       db.recipients.count(),
       db.packages.count(),
@@ -28,8 +28,10 @@ export function Settings() {
       db.remittances.count(),
       db.combos.count(),
       db.comboOrders.count(),
+      db.trackingEvents.count(),
+      db.notifications.count(),
     ]);
-    return { customers, recipients, packages, bags, invoices, remittances, combos, comboOrders };
+    return { customers, recipients, packages, bags, invoices, remittances, combos, comboOrders, trackingEvents, notifications };
   }, []);
 
   useEffect(() => {
@@ -109,6 +111,8 @@ export function Settings() {
       combos: await db.combos.toArray(),
       combo_items: await db.comboItems.toArray(),
       combo_orders: await db.comboOrders.toArray(),
+      tracking_events: await db.trackingEvents.toArray(),
+      notifications: await db.notifications.toArray(),
       provinces: await db.provinces.toArray(),
       municipalities: await db.municipalities.toArray(),
       exchange_rates: await db.exchangeRates.toArray(),
@@ -193,6 +197,8 @@ export function Settings() {
           <div className="summary-row"><span>Remesas</span><strong>{counts?.remittances ?? 0}</strong></div>
           <div className="summary-row"><span>Combos</span><strong>{counts?.combos ?? 0}</strong></div>
           <div className="summary-row"><span>Órdenes de combo</span><strong>{counts?.comboOrders ?? 0}</strong></div>
+          <div className="summary-row"><span>Eventos tracking</span><strong>{counts?.trackingEvents ?? 0}</strong></div>
+          <div className="summary-row"><span>Notificaciones</span><strong>{counts?.notifications ?? 0}</strong></div>
           <button className="btn" onClick={exportBackup}>Exportar respaldo JSON</button>
         </section>
 

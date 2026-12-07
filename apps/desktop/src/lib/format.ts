@@ -1,4 +1,10 @@
-import type { ComboOrderStatus, DeliveryStatus, PackageStatus, RemittanceStatus } from "@agencia/shared";
+import type {
+  ComboOrderStatus,
+  DeliveryStatus,
+  PackageStatus,
+  RemittanceStatus,
+  TrackingEventType,
+} from "@agencia/shared";
 
 export function formatMoney(value: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(value);
@@ -150,6 +156,21 @@ export function comboOrderStatusTone(status: ComboOrderStatus): string {
     default:
       return "tone-gray";
   }
+}
+
+const TRACKING_TYPE: Record<TrackingEventType, string> = {
+  creacion: "Creado",
+  recibido: "Recibido en Miami",
+  consolidado: "Consolidado en bulto",
+  en_transito: "En tránsito",
+  llegada_cuba: "Llegó a Cuba",
+  en_reparto: "En reparto",
+  entregado: "Entregado",
+  incidencia: "Incidencia",
+};
+
+export function trackingTypeLabel(type: TrackingEventType): string {
+  return TRACKING_TYPE[type] ?? type;
 }
 
 export function downloadJson(filename: string, data: unknown): void {

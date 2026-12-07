@@ -28,6 +28,8 @@ import {
   type SyncOperation,
   type SyncableTable,
   type Tariff,
+  type TrackingEvent,
+  type Notification,
 } from "@agencia/shared";
 
 export interface MetaRow {
@@ -66,6 +68,8 @@ class AgenciaDB extends Dexie {
   combos!: Table<Combo, string>;
   comboItems!: Table<ComboItem, string>;
   comboOrders!: Table<ComboOrder, string>;
+  trackingEvents!: Table<TrackingEvent, string>;
+  notifications!: Table<Notification, string>;
   outbox!: Table<OutboxEntry, string>;
   syncConflicts!: Table<LocalSyncConflict, string>;
   meta!: Table<MetaRow, string>;
@@ -109,6 +113,16 @@ class AgenciaDB extends Dexie {
       combos: "id, name, active, parent_combo_id, created_at, updated_at",
       comboItems: "id, combo_id, name, purchased",
       comboOrders: "id, code, combo_id, customer_id, recipient_id, status, created_at, updated_at",
+    });
+
+    // v5: tracking.
+    this.version(5).stores({
+      trackingEvents: "id, package_id, type, occurred_at, created_at, updated_at",
+    });
+
+    // v6: notificaciones internas.
+    this.version(6).stores({
+      notifications: "id, staff_id, role, type, read_at, created_at, updated_at",
     });
   }
 }
