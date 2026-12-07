@@ -8,9 +8,10 @@ import { Bags } from "./screens/Bags";
 import { Remittances } from "./screens/Remittances";
 import { Combos } from "./screens/Combos";
 import { Notifications } from "./screens/Notifications";
+import { Reports } from "./screens/Reports";
 import { Settings } from "./screens/Settings";
 
-type Section = "dashboard" | "reception" | "packages" | "bags" | "remittances" | "combos" | "notifications" | "settings";
+type Section = "dashboard" | "reception" | "packages" | "bags" | "remittances" | "combos" | "notifications" | "reports" | "settings";
 
 const NAV: Array<{ id: Section; label: string; icon: IconName }> = [
   { id: "dashboard", label: "Inicio", icon: "home" },
@@ -20,6 +21,7 @@ const NAV: Array<{ id: Section; label: string; icon: IconName }> = [
   { id: "remittances", label: "Remesas", icon: "money" },
   { id: "combos", label: "Combos", icon: "combo" },
   { id: "notifications", label: "Avisos", icon: "bell" },
+  { id: "reports", label: "Reportes", icon: "chart" },
   { id: "settings", label: "Ajustes", icon: "settings" },
 ];
 
@@ -31,6 +33,7 @@ const TITLES: Record<Section, string> = {
   remittances: "Remesas",
   combos: "Combos",
   notifications: "Notificaciones",
+  reports: "Reportes",
   settings: "Configuración",
 };
 
@@ -111,6 +114,7 @@ export function App() {
           {section === "remittances" ? <Remittances /> : null}
           {section === "combos" ? <Combos /> : null}
           {section === "notifications" ? <Notifications /> : null}
+          {section === "reports" ? <Reports /> : null}
           {section === "settings" ? <Settings /> : null}
         </main>
       </div>
@@ -118,7 +122,7 @@ export function App() {
   );
 }
 
-type IconName = "home" | "plus" | "box" | "bag" | "money" | "combo" | "bell" | "settings";
+type IconName = "home" | "plus" | "box" | "bag" | "money" | "combo" | "bell" | "chart" | "settings";
 
 function Icon({ name }: { name: IconName }) {
   const paths: Record<IconName, string> = {
@@ -129,6 +133,7 @@ function Icon({ name }: { name: IconName }) {
     money: "M3 7h18v10H3V7Zm3 5a2 2 0 1 0 0-4v4Zm12 0v-4a2 2 0 0 0 0 4Zm-6 2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
     combo: "M20 7 12 3 4 7v10l8 4 8-4V7Zm-8 11-5-2.5V9.7L12 12l5-2.3v5.8L12 18Zm0-8-5-2.5L12 5l5 2.5L12 10Z",
     bell: "M12 4a4 4 0 0 0-4 4v2.5L6 13v2h12v-2l-2-2.5V8a4 4 0 0 0-4-4Zm0 16a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 20Z",
+    chart: "M4 20h16M7 16V9m5 7V4m5 12v-7",
     settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7.5 7.5 0 0 0-1.7-1L15 2h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7.4 7.4 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7.5 7.5 0 0 0 1.7 1L11 22h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1Z",
   };
   return (
