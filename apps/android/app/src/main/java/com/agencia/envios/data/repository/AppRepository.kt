@@ -362,6 +362,56 @@ class AppRepository(
         }
     }
 
+    suspend fun saveCombo(id: String?, name: String, description: String?, sellPriceUsd: Double) {
+        val now = nowIso()
+        val existing = id?.let { comboDao.getCombo(it) }
+        val entity = ComboEntity(
+            id = existing?.id ?: UUID.randomUUID().toString(),
+            name = name.trim(),
+            description = description?.trim()?.ifBlank { null },
+            sell_price_usd = sellPriceUsd,
+            cost_price_usd = existing?.cost_price_usd ?: 0.0,
+            image_path = existing?.image_path,
+            active = existing?.active ?: true,
+            parent_combo_id = existing?.parent_combo_id,
+            created_at = existing?.created_at ?: now,
+            updated_at = now,
+            deleted_at = existing?.deleted_at,
+        )
+        database.withTransaction {
+            comboDao.insertCombo(entity)
+            enqueue("combos", entity.id, if (existing == null) "insert" else "update", JsonPayloads.comboPayload(entity), now)
+        }
+    }
+
+    suspend fun saveComboItem(comboId: String, name: String, quantity: Double) {
+        val now = nowIso()
+        val entity = ComboItemEntity(
+            id = UUID.randomUUID().toString(),
+            combo_id = comboId,
+            name = name.trim(),
+            quantity = quantity,
+            sort_order = 0,
+            purchased = false,
+            notes = null,
+            created_at = now,
+            updated_at = now,
+        )
+        database.withTransaction {
+            comboDao.insertItem(entity)
+            enqueue("combo_items", entity.id, "insert", JsonPayloads.comboItemPayload(entity), now)
+        }
+    }
+
+    suspend fun toggleComboItemPurchased(item: ComboItemEntity) {
+        val now = nowIso()
+        val updated = item.copy(purchased = !item.purchased, updated_at = now)
+        database.withTransaction {
+            comboDao.insertItem(updated)
+            enqueue("combo_items", updated.id, "update", JsonPayloads.comboItemPayload(updated), now)
+        }
+    }
+
     // --- Tracking ---
     suspend fun addTrackingEvent(packageId: String, type: String, location: String?, description: String?) {
         val now = nowIso()

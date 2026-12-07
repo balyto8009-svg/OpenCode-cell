@@ -39,6 +39,7 @@ import com.agencia.envios.ui.components.StatPill
 @Composable
 fun CombosScreen(vm: MainViewModel) {
     val combos by vm.combos.collectAsStateWithLifecycle()
+    val comboItems by vm.comboItems.collectAsStateWithLifecycle()
     val orders by vm.comboOrders.collectAsStateWithLifecycle()
     val customers by vm.customers.collectAsStateWithLifecycle()
     val recipients by vm.recipients.collectAsStateWithLifecycle()
@@ -53,6 +54,14 @@ fun CombosScreen(vm: MainViewModel) {
     var expCombo by remember { mutableStateOf(false) }
     var expCustomer by remember { mutableStateOf(false) }
     var expRecipient by remember { mutableStateOf(false) }
+
+    var newComboName by remember { mutableStateOf("") }
+    var newComboDesc by remember { mutableStateOf("") }
+    var newComboPrice by remember { mutableStateOf("") }
+    var itemName by remember { mutableStateOf("") }
+    var itemQty by remember { mutableStateOf("1") }
+    var itemComboId by remember { mutableStateOf("") }
+    var expItemCombo by remember { mutableStateOf(false) }
 
     val selectedCombo = combos.firstOrNull { it.id == comboId }
     val qty = quantity.toIntOrNull() ?: 1
@@ -75,8 +84,63 @@ fun CombosScreen(vm: MainViewModel) {
         item {
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Nuevo combo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    OutlinedTextField(newComboName, { newComboName = it }, label = { Text("Nombre") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(newComboDesc, { newComboDesc = it }, label = { Text("Descripción") }, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(newComboPrice, { newComboPrice = it }, label = { Text("Precio USD") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Button(onClick = {
+                        vm.saveCombo(newComboName, newComboDesc, newComboPrice.toDoubleOrNull() ?: 0.0)
+                        newComboName = ""; newComboDesc = ""; newComboPrice = ""
+                    }, enabled = newComboName.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Guardar combo") }
+                }
+            }
+        }
+
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Agregar artículo a combo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    ExposedDropdownMenuBox(expanded = expItemCombo, onExpandedChange = { expItemCombo = it }) {
+                        OutlinedTextField(value = combos.firstOrNull { it.id == itemComboId }?.name ?: "", onValueChange = {}, readOnly = true, label = { Text("Combo") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expItemCombo) }, modifier = Modifier.menuAnchor().fillMaxWidth())
+                        ExposedDropdownMenu(expanded = expItemCombo, onDismissRequest = { expItemCombo = false }) {
+                            combos.forEach { c -> DropdownMenuItem(text = { Text(c.name) }, onClick = { itemComboId = c.id; expItemCombo = false }) }
+                        }
+                    }
+                    OutlinedTextField(itemName, { itemName = it }, label = { Text("Artículo") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    OutlinedTextField(itemQty, { itemQty = it }, label = { Text("Cantidad") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                    Button(onClick = {
+                        vm.saveComboItem(itemComboId, itemName, itemQty.toDoubleOrNull() ?: 1.0)
+                        itemName = ""; itemQty = "1"
+                    }, enabled = itemComboId.isNotBlank() && itemName.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Agregar artículo") }
+                }
+            }
+        }
+
+        if (combos.isNotEmpty()) {
+            item { Text("Catálogo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold) }
+            items(combos, key = { it.id }) { c ->
+                val itemsForCombo = comboItems.filter { it.combo_id == c.id }
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(c.name, fontWeight = FontWeight.SemiBold)
+                        Text("${"%.2f".format(c.sell_price_usd)} USD · ${itemsForCombo.size} artículos", style = MaterialTheme.typography.bodySmall)
+                        itemsForCombo.forEach { ci ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text("• ${ci.name} x${ci.quantity}")
+                                TextButton(onClick = { vm.toggleComboItemPurchased(ci) }) { Text(if (ci.purchased) "Comprado" else "Pendiente") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Nueva orden de combo", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                    if (combos.isEmpty()) Text("No hay combos sincronizados. Crea combos desde escritorio y sincroniza.", style = MaterialTheme.typography.bodySmall)
+                    if (combos.isEmpty()) Text("Crea un combo primero.", style = MaterialTheme.typography.bodySmall)
 
                     ExposedDropdownMenuBox(expanded = expCombo, onExpandedChange = { expCombo = it }) {
                         OutlinedTextField(value = selectedCombo?.name ?: "", onValueChange = {}, readOnly = true, label = { Text("Combo") },
@@ -105,15 +169,11 @@ fun CombosScreen(vm: MainViewModel) {
                     OutlinedTextField(price, { price = it }, label = { Text("Precio USD") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     OutlinedTextField(cost, { cost = it }, label = { Text("Costo real USD") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     OutlinedTextField(notes, { notes = it }, label = { Text("Notas") }, modifier = Modifier.fillMaxWidth())
-                    Button(
-                        onClick = {
-                            val code = "CMB-${System.currentTimeMillis().toString().takeLast(8)}"
-                            vm.saveComboOrder(null, code, comboId, customerId, recipientId, qty, priceUsd, costUsd, notes)
-                            notes = ""
-                        },
-                        enabled = comboId.isNotBlank() && customerId.isNotBlank() && recipientId.isNotBlank(),
-                        modifier = Modifier.fillMaxWidth()
-                    ) { Text("Guardar orden") }
+                    Button(onClick = {
+                        val code = "CMB-${System.currentTimeMillis().toString().takeLast(8)}"
+                        vm.saveComboOrder(null, code, comboId, customerId, recipientId, qty, priceUsd, costUsd, notes)
+                        notes = ""
+                    }, enabled = comboId.isNotBlank() && customerId.isNotBlank() && recipientId.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Guardar orden") }
                 }
             }
         }
@@ -125,8 +185,7 @@ fun CombosScreen(vm: MainViewModel) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(o.code, fontWeight = FontWeight.SemiBold)
-                            Text(o.status)
+                            Text(o.code, fontWeight = FontWeight.SemiBold); Text(o.status)
                         }
                         Text("${o.combo_name ?: "Combo"} · x${o.quantity}", style = MaterialTheme.typography.bodySmall)
                         Text("${o.recipient_name ?: "Destinatario"} · ${o.customer_name ?: "Cliente"}", style = MaterialTheme.typography.bodySmall)

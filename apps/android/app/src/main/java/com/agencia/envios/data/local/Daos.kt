@@ -318,6 +318,9 @@ interface ComboDao {
     )
     fun observeOrderRows(): Flow<List<ComboOrderRow>>
 
+    @Query("SELECT * FROM combos WHERE id = :id")
+    suspend fun getCombo(id: String): ComboEntity?
+
     @Query("SELECT * FROM combo_orders WHERE id = :id")
     suspend fun getOrder(id: String): ComboOrderEntity?
 

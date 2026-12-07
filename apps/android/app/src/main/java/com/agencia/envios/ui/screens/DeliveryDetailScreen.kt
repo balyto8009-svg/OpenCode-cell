@@ -90,8 +90,13 @@ fun DeliveryDetailScreen(
         delivery?.id?.let { deliveryId -> vm.observePhotos(deliveryId) } ?: flowOf(emptyList())
     }
     val photos by photosFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+    val trackingFlow = remember(packageId) { vm.observeTracking(packageId) }
+    val trackingEvents by trackingFlow.collectAsStateWithLifecycle(initialValue = emptyList())
 
     var notes by remember { mutableStateOf("") }
+    var trackingType by remember { mutableStateOf("en_reparto") }
+    var trackingLocation by remember { mutableStateOf("") }
+    var trackingDescription by remember { mutableStateOf("") }
     var pendingPhoto by remember { mutableStateOf<File?>(null) }
     var pendingLocation by remember { mutableStateOf<Pair<Double, Double>?>(null) }
     var locationGranted by remember { mutableStateOf(hasLocationPermission(context)) }
@@ -409,6 +414,43 @@ fun DeliveryDetailScreen(
                 } else {
                     items(photos, key = { it.id }) { photo ->
                         DeliveryPhotoCard(photo)
+                    }
+                }
+            }
+
+            item {
+                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                Text(text = "Tracking", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            }
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Agregar evento", fontWeight = FontWeight.SemiBold)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            listOf("en_reparto", "entregado", "incidencia").forEach { t ->
+                                TextButton(onClick = { trackingType = t }) { Text(if (trackingType == t) "[$t]" else t) }
+                            }
+                        }
+                        OutlinedTextField(trackingLocation, { trackingLocation = it }, label = { Text("Ubicación") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                        OutlinedTextField(trackingDescription, { trackingDescription = it }, label = { Text("Descripción") }, modifier = Modifier.fillMaxWidth())
+                        Button(onClick = {
+                            vm.addTrackingEvent(packageId, trackingType, trackingLocation, trackingDescription)
+                            trackingLocation = ""; trackingDescription = ""
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Guardar evento") }
+                    }
+                }
+            }
+            if (trackingEvents.isEmpty()) {
+                item { Text("Sin eventos de tracking.", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            } else {
+                items(trackingEvents, key = { it.id }) { ev ->
+                    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(ev.type, fontWeight = FontWeight.SemiBold)
+                            Text(formatDateTime(ev.occurred_at), style = MaterialTheme.typography.bodySmall)
+                            if (!ev.location.isNullOrBlank()) Text(ev.location ?: "", style = MaterialTheme.typography.bodySmall)
+                            if (!ev.description.isNullOrBlank()) Text(ev.description ?: "")
+                        }
                     }
                 }
             }

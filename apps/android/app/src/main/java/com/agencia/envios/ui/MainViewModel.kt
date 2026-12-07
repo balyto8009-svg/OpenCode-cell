@@ -274,6 +274,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun saveCombo(name: String, description: String?, sellPriceUsd: Double) {
+        viewModelScope.launch {
+            runCatching { repository.saveCombo(null, name, description, sellPriceUsd) }
+                .onSuccess { _messages.emit("Combo guardado.") }
+                .onFailure { _messages.emit("No se pudo guardar el combo.") }
+        }
+    }
+
+    fun saveComboItem(comboId: String, name: String, quantity: Double) {
+        viewModelScope.launch {
+            runCatching { repository.saveComboItem(comboId, name, quantity) }
+                .onSuccess { _messages.emit("Artículo agregado.") }
+                .onFailure { _messages.emit("No se pudo agregar el artículo.") }
+        }
+    }
+
+    fun toggleComboItemPurchased(item: com.agencia.envios.data.local.ComboItemEntity) {
+        viewModelScope.launch {
+            runCatching { repository.toggleComboItemPurchased(item) }
+        }
+    }
+
     fun addTrackingEvent(packageId: String, type: String, location: String?, description: String?) {
         viewModelScope.launch {
             runCatching { repository.addTrackingEvent(packageId, type, location, description) }
