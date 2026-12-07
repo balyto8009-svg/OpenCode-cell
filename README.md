@@ -29,7 +29,10 @@ Sistema offline-first para controlar clientes, destinatarios, paquetes, facturas
 - Código automático de paquete y factura imprimible con enlaces `tel:` y de mapas.
 - Foto del paquete guardada localmente.
 - Bultos de hasta 50 kg: código, etiqueta imprimible, asignación de paquetes y peso acumulado.
-- Listado y búsqueda de paquetes.
+- Listado y búsqueda de paquetes, cambio de estado y tracking por evento.
+- Remesas: cálculo automático de costo/total/monto a entregar, estados y sincronización.
+- Combos: catálogo, órdenes, estados y código CMB.
+- Notificaciones internas (crear, marcar leída) y reportes operativos básicos.
 - Sincronización manual con Supabase: sube la cola local y baja cambios incrementales.
 - Resolución de conflictos por `updated_at` (gana el más reciente; empate gana el servidor).
 - Respaldo completo en JSON.
@@ -62,9 +65,10 @@ Ya está preparado:
 - Cálculo de remesas (`costo`, `total`, `monto a entregar`) con pruebas.
 - Catálogo inicial de provincias y municipio Holguín.
 
-Ya hay pantallas MVP de **Remesas** y **Combos** en el escritorio (local +
-cola de sincronización). Falta: Android, tasas de cambio en Ajustes, tracking,
-notificaciones, reportes, RLS por rol e importación de datos reales.
+Ya hay pantallas MVP en escritorio (local + cola de sincronización): **Remesas**,
+**Combos**, **Tracking** (eventos por paquete), **Notificaciones** y **Reportes**.
+Falta: Android, tasas de cambio en Ajustes (pendiente API El Toque), ejecución de
+migración 0004 en Supabase real, RLS por rol e importación saneada de datos Miami305.
 
 ## Requisitos
 

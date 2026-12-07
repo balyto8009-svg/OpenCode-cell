@@ -147,15 +147,17 @@ Miami305 se mantiene vivo, se usa su API; si no, Supabase es la única vía.
 
 - [x] Pantalla MVP de remesas (cálculo, estado, local + outbox/sync).
 - [x] Pantalla MVP de combos y órdenes (catálogo, orden, estado, local + outbox/sync).
-- [ ] Historial/tracking en detalle de paquete.
-- [ ] Catálogos de provincias, municipios, tasas y roles.
-- [ ] Reportes y exportaciones.
+- [x] Historial/tracking en detalle de paquete (MVP escritorio).
+- [x] Notificaciones internas (MVP escritorio).
+- [x] Reportes operativos básicos (MVP escritorio).
+- [ ] Catálogos de provincias, municipios, tasas y roles (tasas: **pendiente hasta tener API de El Toque**).
+- [ ] Reportes avanzados/exportaciones.
 - [ ] Importador de facturas (después de estabilizar lo anterior).
 
 ### Fase 3 — Android
 
 - [ ] Remesas y combos en campo.
-- [ ] Tracking y notificaciones.
+- [ ] Tracking y notificaciones en campo.
 - [ ] Evidencia de entrega completa.
 - [ ] Filtros y reportes operativos.
 - [ ] Pruebas de sincronización con las tablas nuevas.
