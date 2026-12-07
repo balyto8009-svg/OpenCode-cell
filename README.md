@@ -62,8 +62,9 @@ Ya está preparado:
 - Cálculo de remesas (`costo`, `total`, `monto a entregar`) con pruebas.
 - Catálogo inicial de provincias y municipio Holguín.
 
-Todavía no están hechas las pantallas de remesas/combos ni la importación de
-datos reales. Esas son las siguientes fases.
+Ya hay pantallas MVP de **Remesas** y **Combos** en el escritorio (local +
+cola de sincronización). Falta: Android, tasas de cambio en Ajustes, tracking,
+notificaciones, reportes, RLS por rol e importación de datos reales.
 
 ## Requisitos
 

@@ -139,14 +139,14 @@ Miami305 se mantiene vivo, se usa su API; si no, Supabase es la única vía.
 - [ ] Revisar la migración contra un Supabase de prueba.
 - [ ] Script de importación desde Miami305 (CSV/JSON) a Supabase.
 
-> Nota: las tablas nuevas todavía no están en `SYNCABLE_TABLES`, Dexie ni Room.
-> Se incorporan al contrato de sincronización cuando existan las pantallas que
-> las usan, para no romper los clientes actuales.
+> Nota: remesas, combos, combo_items, combo_orders, provinces, municipalities
+> y exchange_rates ya están en `SYNCABLE_TABLES`/Dexie. Faltan en sync/cliente:
+> staff, invoice_payments, tracking_events y notifications (se agregarán con sus pantallas).
 
 ### Fase 2 — Escritorio
 
-- [ ] Navegación y pantallas de remesas.
-- [ ] Navegación y pantallas de combos.
+- [x] Pantalla MVP de remesas (cálculo, estado, local + outbox/sync).
+- [x] Pantalla MVP de combos y órdenes (catálogo, orden, estado, local + outbox/sync).
 - [ ] Historial/tracking en detalle de paquete.
 - [ ] Catálogos de provincias, municipios, tasas y roles.
 - [ ] Reportes y exportaciones.

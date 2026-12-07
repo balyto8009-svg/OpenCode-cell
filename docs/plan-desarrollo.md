@@ -83,7 +83,7 @@ paralelo. El detalle está en `docs/migracion-miami305.md`.
   tracking, notificaciones, pagos y campos de vuelo/entrega.
 - [x] Tipos compartidos y cálculo de remesas con pruebas.
 - [ ] Revisar la migración en un Supabase de prueba.
-- [ ] Pantallas de remesas y combos en escritorio.
+- [x] Pantallas MVP de remesas y combos en escritorio (local + outbox/sync).
 - [ ] Pantallas de remesas y combos en Android.
 - [ ] Importación de datos saneados desde Miami305.
 - [ ] Reportes, notificaciones y RLS por rol.
