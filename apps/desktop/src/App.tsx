@@ -5,15 +5,17 @@ import { Dashboard } from "./screens/Dashboard";
 import { Reception } from "./screens/Reception";
 import { Packages } from "./screens/Packages";
 import { Bags } from "./screens/Bags";
+import { Remittances } from "./screens/Remittances";
 import { Settings } from "./screens/Settings";
 
-type Section = "dashboard" | "reception" | "packages" | "bags" | "settings";
+type Section = "dashboard" | "reception" | "packages" | "bags" | "remittances" | "settings";
 
 const NAV: Array<{ id: Section; label: string; icon: IconName }> = [
   { id: "dashboard", label: "Inicio", icon: "home" },
   { id: "reception", label: "Recepción", icon: "plus" },
   { id: "packages", label: "Paquetes", icon: "box" },
   { id: "bags", label: "Bultos", icon: "bag" },
+  { id: "remittances", label: "Remesas", icon: "money" },
   { id: "settings", label: "Ajustes", icon: "settings" },
 ];
 
@@ -22,6 +24,7 @@ const TITLES: Record<Section, string> = {
   reception: "Nueva recepción",
   packages: "Paquetes",
   bags: "Bultos y maletines",
+  remittances: "Remesas",
   settings: "Configuración",
 };
 
@@ -92,6 +95,7 @@ export function App() {
           {section === "reception" ? <Reception onDone={() => setSection("packages")} /> : null}
           {section === "packages" ? <Packages onNewReception={() => setSection("reception")} /> : null}
           {section === "bags" ? <Bags /> : null}
+          {section === "remittances" ? <Remittances /> : null}
           {section === "settings" ? <Settings /> : null}
         </main>
       </div>
@@ -99,7 +103,7 @@ export function App() {
   );
 }
 
-type IconName = "home" | "plus" | "box" | "bag" | "settings";
+type IconName = "home" | "plus" | "box" | "bag" | "money" | "settings";
 
 function Icon({ name }: { name: IconName }) {
   const paths: Record<IconName, string> = {
@@ -107,6 +111,7 @@ function Icon({ name }: { name: IconName }) {
     plus: "M12 5v14M5 12h14",
     box: "M21 8.5 12 3 3 8.5v7L12 21l9-5.5v-7ZM3.5 8.7 12 13l8.5-4.3M12 13v8",
     bag: "M6 8h12l1 13H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2",
+    money: "M3 7h18v10H3V7Zm3 5a2 2 0 1 0 0-4v4Zm12 0v-4a2 2 0 0 0 0 4Zm-6 2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
     settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7.5 7.5 0 0 0-1.7-1L15 2h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7.4 7.4 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7.5 7.5 0 0 0 1.7 1L11 22h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1Z",
   };
   return (

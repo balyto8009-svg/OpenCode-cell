@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { compactDate, generateBagCode, generatePackageCode, invoiceNumberFromPackage } from "../src/codes.ts";
+import {
+  compactDate,
+  generateBagCode,
+  generatePackageCode,
+  generateRemittanceCode,
+  invoiceNumberFromPackage,
+} from "../src/codes.ts";
 import { calculateInvoice, lbToKg, pickTariff, roundMoney } from "../src/tariffs.ts";
 import { calculateRemittance } from "../src/remesas.ts";
 import { orderOutbox, resolveConflict, type OutboxEntry } from "../src/sync.ts";
@@ -40,6 +46,8 @@ test("los códigos tienen prefijo y longitud correctos", () => {
   const bag = generateBagCode(new Date(2026, 11, 4));
   assert.match(bag, /^BUL-20261204-[A-Z2-9]{4}$/);
   assert.equal(invoiceNumberFromPackage(pkg), `F-${pkg}`);
+  const rem = generateRemittanceCode(new Date(2026, 11, 4));
+  assert.match(rem, /^REM-20261204-[A-Z2-9]{6}$/);
 });
 
 test("pickTariff respeta rango y vigencia", () => {

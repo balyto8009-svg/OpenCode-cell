@@ -39,3 +39,8 @@ export function generateBagCode(date: Date = new Date()): string {
 export function invoiceNumberFromPackage(packageCode: string): string {
   return `F-${packageCode}`;
 }
+
+/** Código de remesa: REM-YYYYMMDD-XXXXXX. */
+export function generateRemittanceCode(date: Date = new Date()): string {
+  return `REM-${compactDate(date)}-${randomSuffix(6)}`;
+}

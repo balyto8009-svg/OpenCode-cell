@@ -7,6 +7,9 @@ export const SYNCABLE_TABLES = [
   "app_settings",
   "categories",
   "tariffs",
+  "provinces",
+  "municipalities",
+  "exchange_rates",
   "customers",
   "recipients",
   "packages",
@@ -19,6 +22,7 @@ export const SYNCABLE_TABLES = [
   "bag_photos",
   "deliveries",
   "delivery_photos",
+  "remittances",
 ] as const;
 
 export type SyncableTable = (typeof SYNCABLE_TABLES)[number];
@@ -79,6 +83,9 @@ export const SYNC_ORDER: SyncableTable[] = [
   "app_settings",
   "categories",
   "tariffs",
+  "provinces",
+  "municipalities",
+  "exchange_rates",
   "customers",
   "recipients",
   "packages",
@@ -91,6 +98,7 @@ export const SYNC_ORDER: SyncableTable[] = [
   "bag_photos",
   "deliveries",
   "delivery_photos",
+  "remittances",
 ];
 
 export function orderOutbox(entries: OutboxEntry[]): OutboxEntry[] {

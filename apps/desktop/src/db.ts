@@ -1,6 +1,8 @@
 import Dexie, { type Table } from "dexie";
 import {
   SEED_CATEGORIES,
+  SEED_MUNICIPALITIES,
+  SEED_PROVINCES,
   SEED_TARIFFS,
   type Bag,
   type BagPackage,
@@ -9,13 +11,17 @@ import {
   type Customer,
   type Delivery,
   type DeliveryPhoto,
+  type ExchangeRate,
   type Invoice,
   type InvoiceLine,
+  type Municipality,
   type OutboxEntry,
   type Package,
   type PackageItem,
   type PackagePhoto,
+  type Province,
   type Recipient,
+  type Remittance,
   type SyncOperation,
   type SyncableTable,
   type Tariff,
@@ -50,6 +56,10 @@ class AgenciaDB extends Dexie {
   deliveryPhotos!: Table<DeliveryPhoto, string>;
   categories!: Table<Category, string>;
   tariffs!: Table<Tariff, string>;
+  provinces!: Table<Province, string>;
+  municipalities!: Table<Municipality, string>;
+  exchangeRates!: Table<ExchangeRate, string>;
+  remittances!: Table<Remittance, string>;
   outbox!: Table<OutboxEntry, string>;
   syncConflicts!: Table<LocalSyncConflict, string>;
   meta!: Table<MetaRow, string>;
@@ -79,6 +89,14 @@ class AgenciaDB extends Dexie {
     this.version(2).stores({
       syncConflicts: "id, entity, entityId, detectedAt",
     });
+
+    // v3: catálogos de Miami305 y remesas.
+    this.version(3).stores({
+      provinces: "id, code, name, active",
+      municipalities: "id, province_id, code, name, active",
+      exchangeRates: "id, source, effective_at, active",
+      remittances: "id, code, customer_id, recipient_id, status, created_at, updated_at",
+    });
   }
 }
 
@@ -92,6 +110,14 @@ export async function initDb(): Promise<void> {
   const tariffCount = await db.tariffs.count();
   if (tariffCount === 0) {
     await db.tariffs.bulkPut(SEED_TARIFFS);
+  }
+  const provinceCount = await db.provinces.count();
+  if (provinceCount === 0) {
+    await db.provinces.bulkPut(SEED_PROVINCES);
+  }
+  const municipalityCount = await db.municipalities.count();
+  if (municipalityCount === 0) {
+    await db.municipalities.bulkPut(SEED_MUNICIPALITIES);
   }
 }
 

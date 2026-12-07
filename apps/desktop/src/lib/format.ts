@@ -1,4 +1,4 @@
-import type { DeliveryStatus, PackageStatus } from "@agencia/shared";
+import type { DeliveryStatus, PackageStatus, RemittanceStatus } from "@agencia/shared";
 
 export function formatMoney(value: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(value);
@@ -88,6 +88,36 @@ const DELIVERY_STATUS: Record<DeliveryStatus, string> = {
 
 export function deliveryStatusLabel(status: DeliveryStatus): string {
   return DELIVERY_STATUS[status] ?? status;
+}
+
+const REMITTANCE_STATUS: Record<RemittanceStatus, string> = {
+  requested: "Solicitada",
+  paid: "Pagada",
+  in_transit: "En tránsito",
+  out_for_delivery: "En reparto",
+  delivered: "Entregada",
+  cancelled: "Cancelada",
+};
+
+export function remittanceStatusLabel(status: RemittanceStatus): string {
+  return REMITTANCE_STATUS[status] ?? status;
+}
+
+export function remittanceStatusTone(status: RemittanceStatus): string {
+  switch (status) {
+    case "delivered":
+      return "tone-green";
+    case "cancelled":
+      return "tone-red";
+    case "requested":
+    case "paid":
+      return "tone-blue";
+    case "in_transit":
+    case "out_for_delivery":
+      return "tone-amber";
+    default:
+      return "tone-gray";
+  }
 }
 
 export function downloadJson(filename: string, data: unknown): void {

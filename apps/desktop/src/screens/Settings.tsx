@@ -19,14 +19,15 @@ export function Settings() {
 
   const pending = useLiveQuery(() => db.outbox.orderBy("clientUpdatedAt").reverse().toArray(), []);
   const counts = useLiveQuery(async () => {
-    const [customers, recipients, packages, bags, invoices] = await Promise.all([
+    const [customers, recipients, packages, bags, invoices, remittances] = await Promise.all([
       db.customers.count(),
       db.recipients.count(),
       db.packages.count(),
       db.bags.count(),
       db.invoices.count(),
+      db.remittances.count(),
     ]);
-    return { customers, recipients, packages, bags, invoices };
+    return { customers, recipients, packages, bags, invoices, remittances };
   }, []);
 
   useEffect(() => {
@@ -102,6 +103,10 @@ export function Settings() {
       bag_photos: await db.bagPhotos.toArray(),
       deliveries: await db.deliveries.toArray(),
       delivery_photos: await db.deliveryPhotos.toArray(),
+      remittances: await db.remittances.toArray(),
+      provinces: await db.provinces.toArray(),
+      municipalities: await db.municipalities.toArray(),
+      exchange_rates: await db.exchangeRates.toArray(),
     };
     downloadJson(`respaldo-agencia-${new Date().toISOString().slice(0, 10)}.json`, data);
   }
@@ -180,6 +185,7 @@ export function Settings() {
           <div className="summary-row"><span>Paquetes</span><strong>{counts?.packages ?? 0}</strong></div>
           <div className="summary-row"><span>Facturas</span><strong>{counts?.invoices ?? 0}</strong></div>
           <div className="summary-row"><span>Bultos</span><strong>{counts?.bags ?? 0}</strong></div>
+          <div className="summary-row"><span>Remesas</span><strong>{counts?.remittances ?? 0}</strong></div>
           <button className="btn" onClick={exportBackup}>Exportar respaldo JSON</button>
         </section>
 
