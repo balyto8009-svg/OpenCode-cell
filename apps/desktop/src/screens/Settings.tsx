@@ -19,15 +19,17 @@ export function Settings() {
 
   const pending = useLiveQuery(() => db.outbox.orderBy("clientUpdatedAt").reverse().toArray(), []);
   const counts = useLiveQuery(async () => {
-    const [customers, recipients, packages, bags, invoices, remittances] = await Promise.all([
+    const [customers, recipients, packages, bags, invoices, remittances, combos, comboOrders] = await Promise.all([
       db.customers.count(),
       db.recipients.count(),
       db.packages.count(),
       db.bags.count(),
       db.invoices.count(),
       db.remittances.count(),
+      db.combos.count(),
+      db.comboOrders.count(),
     ]);
-    return { customers, recipients, packages, bags, invoices, remittances };
+    return { customers, recipients, packages, bags, invoices, remittances, combos, comboOrders };
   }, []);
 
   useEffect(() => {
@@ -104,6 +106,9 @@ export function Settings() {
       deliveries: await db.deliveries.toArray(),
       delivery_photos: await db.deliveryPhotos.toArray(),
       remittances: await db.remittances.toArray(),
+      combos: await db.combos.toArray(),
+      combo_items: await db.comboItems.toArray(),
+      combo_orders: await db.comboOrders.toArray(),
       provinces: await db.provinces.toArray(),
       municipalities: await db.municipalities.toArray(),
       exchange_rates: await db.exchangeRates.toArray(),
@@ -186,6 +191,8 @@ export function Settings() {
           <div className="summary-row"><span>Facturas</span><strong>{counts?.invoices ?? 0}</strong></div>
           <div className="summary-row"><span>Bultos</span><strong>{counts?.bags ?? 0}</strong></div>
           <div className="summary-row"><span>Remesas</span><strong>{counts?.remittances ?? 0}</strong></div>
+          <div className="summary-row"><span>Combos</span><strong>{counts?.combos ?? 0}</strong></div>
+          <div className="summary-row"><span>Órdenes de combo</span><strong>{counts?.comboOrders ?? 0}</strong></div>
           <button className="btn" onClick={exportBackup}>Exportar respaldo JSON</button>
         </section>
 

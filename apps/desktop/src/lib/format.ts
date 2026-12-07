@@ -1,4 +1,4 @@
-import type { DeliveryStatus, PackageStatus, RemittanceStatus } from "@agencia/shared";
+import type { ComboOrderStatus, DeliveryStatus, PackageStatus, RemittanceStatus } from "@agencia/shared";
 
 export function formatMoney(value: number, currency = "USD"): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(value);
@@ -113,6 +113,38 @@ export function remittanceStatusTone(status: RemittanceStatus): string {
     case "paid":
       return "tone-blue";
     case "in_transit":
+    case "out_for_delivery":
+      return "tone-amber";
+    default:
+      return "tone-gray";
+  }
+}
+
+const COMBO_ORDER_STATUS: Record<ComboOrderStatus, string> = {
+  requested: "Solicitada",
+  confirmed: "Confirmada",
+  purchasing: "Comprando",
+  purchased: "Comprada",
+  out_for_delivery: "En reparto",
+  delivered: "Entregada",
+  cancelled: "Cancelada",
+};
+
+export function comboOrderStatusLabel(status: ComboOrderStatus): string {
+  return COMBO_ORDER_STATUS[status] ?? status;
+}
+
+export function comboOrderStatusTone(status: ComboOrderStatus): string {
+  switch (status) {
+    case "delivered":
+      return "tone-green";
+    case "cancelled":
+      return "tone-red";
+    case "requested":
+    case "confirmed":
+      return "tone-blue";
+    case "purchasing":
+    case "purchased":
     case "out_for_delivery":
       return "tone-amber";
     default:

@@ -8,6 +8,9 @@ import {
   type BagPackage,
   type BagPhoto,
   type Category,
+  type Combo,
+  type ComboItem,
+  type ComboOrder,
   type Customer,
   type Delivery,
   type DeliveryPhoto,
@@ -60,6 +63,9 @@ class AgenciaDB extends Dexie {
   municipalities!: Table<Municipality, string>;
   exchangeRates!: Table<ExchangeRate, string>;
   remittances!: Table<Remittance, string>;
+  combos!: Table<Combo, string>;
+  comboItems!: Table<ComboItem, string>;
+  comboOrders!: Table<ComboOrder, string>;
   outbox!: Table<OutboxEntry, string>;
   syncConflicts!: Table<LocalSyncConflict, string>;
   meta!: Table<MetaRow, string>;
@@ -96,6 +102,13 @@ class AgenciaDB extends Dexie {
       municipalities: "id, province_id, code, name, active",
       exchangeRates: "id, source, effective_at, active",
       remittances: "id, code, customer_id, recipient_id, status, created_at, updated_at",
+    });
+
+    // v4: combos.
+    this.version(4).stores({
+      combos: "id, name, active, parent_combo_id, created_at, updated_at",
+      comboItems: "id, combo_id, name, purchased",
+      comboOrders: "id, code, combo_id, customer_id, recipient_id, status, created_at, updated_at",
     });
   }
 }

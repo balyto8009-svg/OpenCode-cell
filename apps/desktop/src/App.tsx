@@ -6,9 +6,10 @@ import { Reception } from "./screens/Reception";
 import { Packages } from "./screens/Packages";
 import { Bags } from "./screens/Bags";
 import { Remittances } from "./screens/Remittances";
+import { Combos } from "./screens/Combos";
 import { Settings } from "./screens/Settings";
 
-type Section = "dashboard" | "reception" | "packages" | "bags" | "remittances" | "settings";
+type Section = "dashboard" | "reception" | "packages" | "bags" | "remittances" | "combos" | "settings";
 
 const NAV: Array<{ id: Section; label: string; icon: IconName }> = [
   { id: "dashboard", label: "Inicio", icon: "home" },
@@ -16,6 +17,7 @@ const NAV: Array<{ id: Section; label: string; icon: IconName }> = [
   { id: "packages", label: "Paquetes", icon: "box" },
   { id: "bags", label: "Bultos", icon: "bag" },
   { id: "remittances", label: "Remesas", icon: "money" },
+  { id: "combos", label: "Combos", icon: "combo" },
   { id: "settings", label: "Ajustes", icon: "settings" },
 ];
 
@@ -25,6 +27,7 @@ const TITLES: Record<Section, string> = {
   packages: "Paquetes",
   bags: "Bultos y maletines",
   remittances: "Remesas",
+  combos: "Combos",
   settings: "Configuración",
 };
 
@@ -96,6 +99,7 @@ export function App() {
           {section === "packages" ? <Packages onNewReception={() => setSection("reception")} /> : null}
           {section === "bags" ? <Bags /> : null}
           {section === "remittances" ? <Remittances /> : null}
+          {section === "combos" ? <Combos /> : null}
           {section === "settings" ? <Settings /> : null}
         </main>
       </div>
@@ -103,7 +107,7 @@ export function App() {
   );
 }
 
-type IconName = "home" | "plus" | "box" | "bag" | "money" | "settings";
+type IconName = "home" | "plus" | "box" | "bag" | "money" | "combo" | "settings";
 
 function Icon({ name }: { name: IconName }) {
   const paths: Record<IconName, string> = {
@@ -112,6 +116,7 @@ function Icon({ name }: { name: IconName }) {
     box: "M21 8.5 12 3 3 8.5v7L12 21l9-5.5v-7ZM3.5 8.7 12 13l8.5-4.3M12 13v8",
     bag: "M6 8h12l1 13H5L6 8Zm3 0V6a3 3 0 0 1 6 0v2",
     money: "M3 7h18v10H3V7Zm3 5a2 2 0 1 0 0-4v4Zm12 0v-4a2 2 0 0 0 0 4Zm-6 2a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+    combo: "M20 7 12 3 4 7v10l8 4 8-4V7Zm-8 11-5-2.5V9.7L12 12l5-2.3v5.8L12 18Zm0-8-5-2.5L12 5l5 2.5L12 10Z",
     settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1l2-1.5-2-3.4-2.3 1a7.5 7.5 0 0 0-1.7-1L15 2h-4l-.4 2.6a7.5 7.5 0 0 0-1.7 1l-2.3-1-2 3.4 2 1.5a7.4 7.4 0 0 0 0 2l-2 1.5 2 3.4 2.3-1a7.5 7.5 0 0 0 1.7 1L11 22h4l.4-2.6a7.5 7.5 0 0 0 1.7-1l2.3 1 2-3.4-2-1.5c.1-.3.1-.7.1-1Z",
   };
   return (

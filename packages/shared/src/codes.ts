@@ -44,3 +44,8 @@ export function invoiceNumberFromPackage(packageCode: string): string {
 export function generateRemittanceCode(date: Date = new Date()): string {
   return `REM-${compactDate(date)}-${randomSuffix(6)}`;
 }
+
+/** Código de orden de combo: CMB-YYYYMMDD-XXXXXX. */
+export function generateComboOrderCode(date: Date = new Date()): string {
+  return `CMB-${compactDate(date)}-${randomSuffix(6)}`;
+}

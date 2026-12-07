@@ -23,6 +23,9 @@ export const SYNCABLE_TABLES = [
   "deliveries",
   "delivery_photos",
   "remittances",
+  "combos",
+  "combo_items",
+  "combo_orders",
 ] as const;
 
 export type SyncableTable = (typeof SYNCABLE_TABLES)[number];
@@ -99,6 +102,9 @@ export const SYNC_ORDER: SyncableTable[] = [
   "deliveries",
   "delivery_photos",
   "remittances",
+  "combos",
+  "combo_items",
+  "combo_orders",
 ];
 
 export function orderOutbox(entries: OutboxEntry[]): OutboxEntry[] {

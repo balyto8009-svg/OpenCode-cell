@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {
   compactDate,
   generateBagCode,
+  generateComboOrderCode,
   generatePackageCode,
   generateRemittanceCode,
   invoiceNumberFromPackage,
@@ -48,6 +49,8 @@ test("los códigos tienen prefijo y longitud correctos", () => {
   assert.equal(invoiceNumberFromPackage(pkg), `F-${pkg}`);
   const rem = generateRemittanceCode(new Date(2026, 11, 4));
   assert.match(rem, /^REM-20261204-[A-Z2-9]{6}$/);
+  const combo = generateComboOrderCode(new Date(2026, 11, 4));
+  assert.match(combo, /^CMB-20261204-[A-Z2-9]{6}$/);
 });
 
 test("pickTariff respeta rango y vigencia", () => {
