@@ -6,10 +6,18 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.agencia.envios.AgenciaApp
 import com.agencia.envios.data.local.BagSummary
+import com.agencia.envios.data.local.ComboEntity
+import com.agencia.envios.data.local.ComboItemEntity
+import com.agencia.envios.data.local.ComboOrderRow
+import com.agencia.envios.data.local.CustomerEntity
 import com.agencia.envios.data.local.DeliveryEntity
 import com.agencia.envios.data.local.DeliveryPhotoEntity
+import com.agencia.envios.data.local.NotificationEntity
 import com.agencia.envios.data.local.PackageEntity
 import com.agencia.envios.data.local.PackageRow
+import com.agencia.envios.data.local.RecipientEntity
+import com.agencia.envios.data.local.RemittanceRow
+import com.agencia.envios.data.local.TrackingEventEntity
 import com.agencia.envios.data.map.MapInfo
 import com.agencia.envios.data.map.deleteMap
 import com.agencia.envios.data.map.installMap
@@ -60,6 +68,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = emptyList(),
+    )
+
+    val customers: StateFlow<List<CustomerEntity>> = repository.customers.stateIn(
+        scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = emptyList(),
+    )
+    val recipients: StateFlow<List<RecipientEntity>> = repository.recipients.stateIn(
+        scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = emptyList(),
+    )
+    val remittances: StateFlow<List<RemittanceRow>> = repository.remittances.stateIn(
+        scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = emptyList(),
+    )
+    val combos: StateFlow<List<ComboEntity>> = repository.combos.stateIn(
+        scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = emptyList(),
+    )
+    val comboItems: StateFlow<List<ComboItemEntity>> = repository.comboItems.stateIn(
+        scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = emptyList(),
+    )
+    val comboOrders: StateFlow<List<ComboOrderRow>> = repository.comboOrders.stateIn(
+        scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = emptyList(),
+    )
+    val notifications: StateFlow<List<NotificationEntity>> = repository.notifications.stateIn(
+        scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = emptyList(),
+    )
+    val unreadNotifications: StateFlow<Int> = repository.unreadNotifications.stateIn(
+        scope = viewModelScope, started = SharingStarted.WhileSubscribed(5_000), initialValue = 0,
     )
 
     val outboxCount: StateFlow<Int> = repository.outboxCount.stateIn(
@@ -207,6 +240,61 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun observePhotos(deliveryId: String): Flow<List<DeliveryPhotoEntity>> =
         repository.observePhotos(deliveryId)
+
+    fun observeTracking(packageId: String): Flow<List<TrackingEventEntity>> =
+        repository.observeTracking(packageId)
+
+    fun saveRemittance(id: String?, code: String, customerId: String, recipientId: String, amountUsd: Double, rate: Double, feeUsd: Double, notes: String?) {
+        viewModelScope.launch {
+            runCatching { repository.saveRemittance(id, code, customerId, recipientId, amountUsd, rate, feeUsd, notes) }
+                .onSuccess { _messages.emit("Remesa guardada.") }
+                .onFailure { _messages.emit("No se pudo guardar la remesa: ${it.message ?: "error"}") }
+        }
+    }
+
+    fun updateRemittanceStatus(id: String, status: String) {
+        viewModelScope.launch {
+            runCatching { repository.updateRemittanceStatus(id, status) }
+                .onFailure { _messages.emit("No se pudo actualizar la remesa.") }
+        }
+    }
+
+    fun saveComboOrder(id: String?, code: String, comboId: String, customerId: String, recipientId: String, quantity: Int, priceUsd: Double, actualCostUsd: Double, notes: String?) {
+        viewModelScope.launch {
+            runCatching { repository.saveComboOrder(id, code, comboId, customerId, recipientId, quantity, priceUsd, actualCostUsd, notes) }
+                .onSuccess { _messages.emit("Orden de combo guardada.") }
+                .onFailure { _messages.emit("No se pudo guardar la orden: ${it.message ?: "error"}") }
+        }
+    }
+
+    fun updateComboOrderStatus(id: String, status: String) {
+        viewModelScope.launch {
+            runCatching { repository.updateComboOrderStatus(id, status) }
+                .onFailure { _messages.emit("No se pudo actualizar la orden.") }
+        }
+    }
+
+    fun addTrackingEvent(packageId: String, type: String, location: String?, description: String?) {
+        viewModelScope.launch {
+            runCatching { repository.addTrackingEvent(packageId, type, location, description) }
+                .onSuccess { _messages.emit("Evento de tracking agregado.") }
+                .onFailure { _messages.emit("No se pudo agregar el evento.") }
+        }
+    }
+
+    fun createNotification(title: String, message: String, type: String, role: String?, url: String?) {
+        viewModelScope.launch {
+            runCatching { repository.createNotification(title, message, type, role, url) }
+                .onSuccess { _messages.emit("Notificación creada.") }
+                .onFailure { _messages.emit("No se pudo crear la notificación.") }
+        }
+    }
+
+    fun markNotificationRead(id: String) {
+        viewModelScope.launch {
+            runCatching { repository.markNotificationRead(id) }
+        }
+    }
 
     private fun refreshMapInfo() {
         _mapInfo.value = MapInfo.load(app)

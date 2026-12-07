@@ -33,6 +33,9 @@ interface CustomerDao {
     @Query("SELECT COUNT(*) FROM customers")
     suspend fun count(): Int
 
+    @Query("SELECT * FROM customers WHERE deleted_at IS NULL ORDER BY last_name, first_name")
+    fun observeAll(): Flow<List<CustomerEntity>>
+
     @Query("SELECT * FROM customers WHERE id = :id")
     suspend fun getById(id: String): CustomerEntity?
 
@@ -44,6 +47,9 @@ interface CustomerDao {
 interface RecipientDao {
     @Query("SELECT COUNT(*) FROM recipients")
     suspend fun count(): Int
+
+    @Query("SELECT * FROM recipients WHERE deleted_at IS NULL ORDER BY last_name, first_name")
+    fun observeAll(): Flow<List<RecipientEntity>>
 
     @Query("SELECT * FROM recipients WHERE id = :id")
     suspend fun getById(id: String): RecipientEntity?
@@ -217,4 +223,140 @@ interface SyncConflictDao {
 
     @Query("SELECT COUNT(*) FROM sync_conflicts")
     fun observeCount(): Flow<Int>
+}
+
+
+data class RemittanceRow(
+    val id: String,
+    val code: String,
+    val customer_id: String,
+    val recipient_id: String,
+    val amount_usd: Double,
+    val exchange_rate_cup_per_usd: Double,
+    val amount_cup: Double,
+    val fee_usd: Double,
+    val total_usd: Double,
+    val delivered_cup: Double,
+    val status: String,
+    val payment_method: String?,
+    val delivered_at: String?,
+    val notes: String?,
+    val created_at: String,
+    val updated_at: String,
+    val customer_name: String?,
+    val recipient_name: String?,
+)
+
+@Dao
+interface RemittanceDao {
+    @Query(
+        """
+        SELECT r.id, r.code, r.customer_id, r.recipient_id, r.amount_usd,
+               r.exchange_rate_cup_per_usd, r.amount_cup, r.fee_usd, r.total_usd,
+               r.delivered_cup, r.status, r.payment_method, r.delivered_at, r.notes,
+               r.created_at, r.updated_at,
+               (c.first_name || ' ' || c.last_name) AS customer_name,
+               (rec.first_name || ' ' || rec.last_name) AS recipient_name
+        FROM remittances r
+        LEFT JOIN customers c ON c.id = r.customer_id
+        LEFT JOIN recipients rec ON rec.id = r.recipient_id
+        WHERE r.deleted_at IS NULL
+        ORDER BY r.created_at DESC
+        """
+    )
+    fun observeRows(): Flow<List<RemittanceRow>>
+
+    @Query("SELECT * FROM remittances WHERE id = :id")
+    suspend fun getById(id: String): RemittanceEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(item: RemittanceEntity)
+
+    @Update
+    suspend fun update(item: RemittanceEntity)
+}
+
+data class ComboOrderRow(
+    val id: String,
+    val code: String,
+    val combo_id: String,
+    val combo_name: String?,
+    val customer_id: String,
+    val recipient_id: String,
+    val status: String,
+    val quantity: Int,
+    val price_usd: Double,
+    val actual_cost_usd: Double,
+    val notes: String?,
+    val created_at: String,
+    val updated_at: String,
+    val customer_name: String?,
+    val recipient_name: String?,
+)
+
+@Dao
+interface ComboDao {
+    @Query("SELECT * FROM combos WHERE deleted_at IS NULL ORDER BY name")
+    fun observeCombos(): Flow<List<ComboEntity>>
+
+    @Query("SELECT * FROM combo_items WHERE deleted_at IS NULL ORDER BY sort_order, name")
+    fun observeItems(): Flow<List<ComboItemEntity>>
+
+    @Query(
+        """
+        SELECT o.id, o.code, o.combo_id, c.name AS combo_name, o.customer_id, o.recipient_id,
+               o.status, o.quantity, o.price_usd, o.actual_cost_usd, o.notes, o.created_at, o.updated_at,
+               (cu.first_name || ' ' || cu.last_name) AS customer_name,
+               (r.first_name || ' ' || r.last_name) AS recipient_name
+        FROM combo_orders o
+        LEFT JOIN combos c ON c.id = o.combo_id
+        LEFT JOIN customers cu ON cu.id = o.customer_id
+        LEFT JOIN recipients r ON r.id = o.recipient_id
+        WHERE o.deleted_at IS NULL
+        ORDER BY o.created_at DESC
+        """
+    )
+    fun observeOrderRows(): Flow<List<ComboOrderRow>>
+
+    @Query("SELECT * FROM combo_orders WHERE id = :id")
+    suspend fun getOrder(id: String): ComboOrderEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertCombo(item: ComboEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertItem(item: ComboItemEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertOrder(item: ComboOrderEntity)
+
+    @Update
+    suspend fun updateOrder(item: ComboOrderEntity)
+}
+
+@Dao
+interface TrackingDao {
+    @Query("SELECT * FROM tracking_events WHERE package_id = :packageId AND deleted_at IS NULL ORDER BY occurred_at DESC")
+    fun observeByPackage(packageId: String): Flow<List<TrackingEventEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(item: TrackingEventEntity)
+}
+
+@Dao
+interface NotificationDao {
+    @Query("SELECT * FROM notifications WHERE deleted_at IS NULL ORDER BY created_at DESC")
+    fun observeAll(): Flow<List<NotificationEntity>>
+
+    @Query("SELECT COUNT(*) FROM notifications WHERE deleted_at IS NULL AND read_at IS NULL")
+    fun observeUnreadCount(): Flow<Int>
+
+    @Query("SELECT * FROM notifications WHERE id = :id")
+    suspend fun getById(id: String): NotificationEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(item: NotificationEntity)
+
+    @Update
+    suspend fun update(item: NotificationEntity)
 }

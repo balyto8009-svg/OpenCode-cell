@@ -27,16 +27,17 @@ Versiones fijadas en `gradle/libs.versions.toml`: Kotlin 2.1.20, KSP 2.1.20-1.0.
 1. **Bultos**: lista de bultos, búsqueda por código/destino y detalle con sus paquetes.
 2. **Detalle de bulto**: datos del bulto, paquetes asignados y acción “Marcar llegada” (actualiza paquetes y encola cambios).
 3. **Reparto**: paquetes en destino/en reparto, agrupados por `reparto` con filtro por zona.
-4. **Entregas**: pendientes y entregadas; abre el detalle para llamar, abrir mapa, iniciar reparto o tomar la foto.
-5. **Detalle de entrega**: teléfono, dirección, coordenadas, botones de llamada/mapa/GPS, foto con sello y notas.
-6. **Mapa**: marcadores de destinatarios, filtros por fecha y reparto, “Solo pendientes” y exportación GPX.
-7. **Ajustes**: URL y clave anon de Supabase, nombre del repartidor, sync manual, estado/conflictos, importar o borrar `holguin.mbtiles` y cargar datos de ejemplo.
+4. **Remesas**: crear remesa (cliente/destinatario/monto/tasa/comisión), ver estado y marcar pagada/entregada/cancelada.
+5. **Combos**: crear orden de combo (combo/cliente/destinatario/cantidad/precio), ver estado y avanzar flujo.
+6. **Avisos**: notificaciones internas, crear aviso y marcar leído.
+7. **Entregas/Mapa (rutas)**: pantallas existentes para entrega con foto sellada y mapa/exportación GPX.
+8. **Ajustes**: URL y clave anon de Supabase, nombre del repartidor, sync manual, estado/conflictos, importar o borrar `holguin.mbtiles` y cargar datos de ejemplo.
 
 ## Modelo local
 
 Las entidades Room replican el esquema de `supabase/migrations`:
 
-`Customer`, `Recipient`, `Package`, `PackageItem`, `PackagePhoto`, `Invoice`, `InvoiceLine`, `Bag`, `BagPackage`, `BagPhoto`, `Delivery`, `DeliveryPhoto`, `Category`, `Tariff`, `OutboxEntry` y `SyncConflict`.
+`Customer`, `Recipient`, `Package`, `PackageItem`, `PackagePhoto`, `Invoice`, `InvoiceLine`, `Bag`, `BagPackage`, `BagPhoto`, `Delivery`, `DeliveryPhoto`, `Category`, `Tariff`, `Province`, `Municipality`, `ExchangeRate`, `Remittance`, `Combo`, `ComboItem`, `ComboOrder`, `TrackingEvent`, `Notification`, `OutboxEntry` y `SyncConflict`.
 
 Cada entidad sincronizable tiene `id`, `created_at`, `updated_at`, `server_updated_at` y `deleted_at`. La app Android **omite `app_settings`** porque su clave no es `id`.
 
@@ -78,6 +79,13 @@ cd apps/android
 También puedes abrir `apps/android` en Android Studio. Necesitas JDK 17, Android SDK 35 y `local.properties` con `sdk.dir`.
 
 ## Limitaciones pendientes
+
+- No compilado en este entorno (falta JDK/Android SDK). Compilar en Android Studio.
+- Tasas de cambio (`exchange_rates`): UI/gestión pendiente a propósito hasta integrar la API de El Toque.
+- Tracking de paquetes en UI Android: entidad/sync listos; falta pantalla de detalle por paquete.
+- Combos: catálogo se sincroniza/visualiza para ordenar; falta CRUD completo de catálogo en Android (se crea desde escritorio).
+- Fotos de entrega: se sincroniza metadata, no el archivo a Supabase Storage.
+- RLS/Auth por rol pendiente (políticas de desarrollo).
 
 - Compilación y pruebas en dispositivo/emulador (no hechas aquí).
 - Subida real de fotos a Supabase Storage.

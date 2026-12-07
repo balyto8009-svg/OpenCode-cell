@@ -6,12 +6,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AttachMoney
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Route
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,9 +45,12 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.agencia.envios.ui.screens.BagDetailScreen
 import com.agencia.envios.ui.screens.BagsScreen
+import com.agencia.envios.ui.screens.CombosScreen
 import com.agencia.envios.ui.screens.DeliveriesScreen
 import com.agencia.envios.ui.screens.DeliveryDetailScreen
 import com.agencia.envios.ui.screens.MapScreen
+import com.agencia.envios.ui.screens.NotificationsScreen
+import com.agencia.envios.ui.screens.RemittancesScreen
 import com.agencia.envios.ui.screens.RepartoScreen
 import com.agencia.envios.ui.screens.SettingsScreen
 
@@ -57,8 +63,9 @@ private data class Destination(
 private val destinations = listOf(
     Destination("bags", "Bultos", Icons.Default.Inventory2),
     Destination("reparto", "Reparto", Icons.Default.Route),
-    Destination("deliveries", "Entregas", Icons.Default.CheckCircle),
-    Destination("map", "Mapa", Icons.Default.Map),
+    Destination("remittances", "Remesas", Icons.Default.AttachMoney),
+    Destination("combos", "Combos", Icons.Default.ShoppingBag),
+    Destination("notifications", "Avisos", Icons.Default.Notifications),
     Destination("settings", "Ajustes", Icons.Default.Settings),
 )
 
@@ -158,8 +165,22 @@ fun AppNavigation(vm: MainViewModel = viewModel()) {
                         navController.navigate("delivery/$packageId")
                     })
                 }
+                composable("deliveries") {
+                    DeliveriesScreen(vm = vm, onOpenDelivery = { packageId ->
+                        navController.navigate("delivery/$packageId")
+                    })
+                }
                 composable("map") {
                     MapScreen(vm = vm)
+                }
+                composable("remittances") {
+                    RemittancesScreen(vm = vm)
+                }
+                composable("combos") {
+                    CombosScreen(vm = vm)
+                }
+                composable("notifications") {
+                    NotificationsScreen(vm = vm)
                 }
                 composable("settings") {
                     SettingsScreen(vm = vm)

@@ -72,6 +72,9 @@ data class PackageEntity(
     val delivered_at: String?,
     val notes: String?,
     val created_by: String?,
+    val barcode: String? = null,
+    val declared_value: Double? = null,
+    val observations: String? = null,
     val created_at: String,
     val updated_at: String,
     val server_updated_at: String? = null,
@@ -120,6 +123,14 @@ data class InvoiceEntity(
     val total_amount: Double,
     val currency: String,
     val notes: String?,
+    val status: String = "pending",
+    val payment_method: String? = null,
+    val payment_reference: String? = null,
+    val paid_at: String? = null,
+    val discount_amount: Double = 0.0,
+    val tax_amount: Double = 0.0,
+    val cancelled_at: String? = null,
+    val cancellation_reason: String? = null,
     val created_at: String,
     val updated_at: String,
     val server_updated_at: String? = null,
@@ -152,6 +163,13 @@ data class BagEntity(
     val arrived_at: String?,
     val total_weight_lb: Double,
     val notes: String?,
+    val airline: String? = null,
+    val flight_number: String? = null,
+    val departure_at: String? = null,
+    val arrival_at: String? = null,
+    val max_weight_kg: Double = 50.0,
+    val sealed_by: String? = null,
+    val received_by: String? = null,
     val created_at: String,
     val updated_at: String,
     val server_updated_at: String? = null,
@@ -196,6 +214,11 @@ data class DeliveryEntity(
     val status: String,
     val recipient_signature: String?,
     val notes: String?,
+    val delivery_person_id: String? = null,
+    val delivered_to: String? = null,
+    val attempts: Int = 0,
+    val failure_reason: String? = null,
+    val delivered_by: String? = null,
     val created_at: String,
     val updated_at: String,
     val server_updated_at: String? = null,
@@ -243,6 +266,162 @@ data class TariffEntity(
     val effective_from: String,
     val effective_to: String?,
     val active: Boolean,
+    val created_at: String,
+    val updated_at: String,
+    val server_updated_at: String? = null,
+    val deleted_at: String? = null,
+)
+
+@Entity(tableName = "provinces", indices = [Index("code")])
+data class ProvinceEntity(
+    @PrimaryKey val id: String,
+    val code: String,
+    val name: String,
+    val shipping_cost_usd: Double = 0.0,
+    val active: Boolean = true,
+    val created_at: String,
+    val updated_at: String,
+    val server_updated_at: String? = null,
+    val deleted_at: String? = null,
+)
+
+@Entity(tableName = "municipalities", indices = [Index("province_id"), Index("code")])
+data class MunicipalityEntity(
+    @PrimaryKey val id: String,
+    val province_id: String,
+    val code: String,
+    val name: String,
+    val active: Boolean = true,
+    val created_at: String,
+    val updated_at: String,
+    val server_updated_at: String? = null,
+    val deleted_at: String? = null,
+)
+
+@Entity(tableName = "exchange_rates", indices = [Index("source"), Index("effective_at")])
+data class ExchangeRateEntity(
+    @PrimaryKey val id: String,
+    val source: String,
+    val rate_cup_per_usd: Double,
+    val effective_at: String,
+    val active: Boolean = true,
+    val notes: String? = null,
+    val created_at: String,
+    val updated_at: String,
+    val server_updated_at: String? = null,
+    val deleted_at: String? = null,
+)
+
+@Entity(
+    tableName = "remittances",
+    indices = [Index("code"), Index("customer_id"), Index("recipient_id"), Index("status")],
+)
+data class RemittanceEntity(
+    @PrimaryKey val id: String,
+    val code: String,
+    val customer_id: String,
+    val recipient_id: String,
+    val amount_usd: Double,
+    val exchange_rate_id: String? = null,
+    val exchange_rate_cup_per_usd: Double,
+    val amount_cup: Double,
+    val fee_usd: Double,
+    val total_usd: Double,
+    val delivered_cup: Double = 0.0,
+    val status: String,
+    val payment_method: String? = null,
+    val delivered_at: String? = null,
+    val delivered_by: String? = null,
+    val notes: String? = null,
+    val created_at: String,
+    val updated_at: String,
+    val server_updated_at: String? = null,
+    val deleted_at: String? = null,
+)
+
+@Entity(tableName = "combos", indices = [Index("name"), Index("active")])
+data class ComboEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val description: String? = null,
+    val sell_price_usd: Double = 0.0,
+    val cost_price_usd: Double = 0.0,
+    val image_path: String? = null,
+    val active: Boolean = true,
+    val parent_combo_id: String? = null,
+    val created_at: String,
+    val updated_at: String,
+    val server_updated_at: String? = null,
+    val deleted_at: String? = null,
+)
+
+@Entity(tableName = "combo_items", indices = [Index("combo_id")])
+data class ComboItemEntity(
+    @PrimaryKey val id: String,
+    val combo_id: String,
+    val name: String,
+    val quantity: Double = 1.0,
+    val sort_order: Int = 0,
+    val purchased: Boolean = false,
+    val notes: String? = null,
+    val created_at: String,
+    val updated_at: String,
+    val server_updated_at: String? = null,
+    val deleted_at: String? = null,
+)
+
+@Entity(
+    tableName = "combo_orders",
+    indices = [Index("code"), Index("combo_id"), Index("customer_id"), Index("recipient_id"), Index("status")],
+)
+data class ComboOrderEntity(
+    @PrimaryKey val id: String,
+    val code: String,
+    val combo_id: String,
+    val customer_id: String,
+    val recipient_id: String,
+    val status: String,
+    val quantity: Int = 1,
+    val price_usd: Double = 0.0,
+    val actual_cost_usd: Double = 0.0,
+    val notes: String? = null,
+    val purchased_at: String? = null,
+    val delivered_at: String? = null,
+    val created_at: String,
+    val updated_at: String,
+    val server_updated_at: String? = null,
+    val deleted_at: String? = null,
+)
+
+@Entity(tableName = "tracking_events", indices = [Index("package_id"), Index("type"), Index("occurred_at")])
+data class TrackingEventEntity(
+    @PrimaryKey val id: String,
+    val package_id: String,
+    val type: String,
+    val description: String? = null,
+    val location: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val photo_path: String? = null,
+    val created_by: String? = null,
+    val occurred_at: String,
+    val created_at: String,
+    val updated_at: String,
+    val server_updated_at: String? = null,
+    val deleted_at: String? = null,
+)
+
+@Entity(tableName = "notifications", indices = [Index("staff_id"), Index("role"), Index("created_at")])
+data class NotificationEntity(
+    @PrimaryKey val id: String,
+    val staff_id: String? = null,
+    val role: String? = null,
+    val title: String,
+    val message: String,
+    val type: String = "info",
+    val url: String? = null,
+    val read_at: String? = null,
+    val data: String? = null,
     val created_at: String,
     val updated_at: String,
     val server_updated_at: String? = null,

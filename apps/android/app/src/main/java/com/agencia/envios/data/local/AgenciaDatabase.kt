@@ -22,10 +22,19 @@ import androidx.room.TypeConverters
         DeliveryPhotoEntity::class,
         CategoryEntity::class,
         TariffEntity::class,
+        ProvinceEntity::class,
+        MunicipalityEntity::class,
+        ExchangeRateEntity::class,
+        RemittanceEntity::class,
+        ComboEntity::class,
+        ComboItemEntity::class,
+        ComboOrderEntity::class,
+        TrackingEventEntity::class,
+        NotificationEntity::class,
         OutboxEntity::class,
         SyncConflictEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -39,6 +48,10 @@ abstract class AgenciaDatabase : RoomDatabase() {
     abstract fun bagPackageDao(): BagPackageDao
     abstract fun deliveryDao(): DeliveryDao
     abstract fun deliveryPhotoDao(): DeliveryPhotoDao
+    abstract fun remittanceDao(): RemittanceDao
+    abstract fun comboDao(): ComboDao
+    abstract fun trackingDao(): TrackingDao
+    abstract fun notificationDao(): NotificationDao
     abstract fun outboxDao(): OutboxDao
     abstract fun syncConflictDao(): SyncConflictDao
 

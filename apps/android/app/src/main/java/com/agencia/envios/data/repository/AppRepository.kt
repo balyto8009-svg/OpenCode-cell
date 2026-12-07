@@ -5,11 +5,19 @@ import androidx.room.withTransaction
 import com.agencia.envios.data.local.AgenciaDatabase
 import com.agencia.envios.data.local.BagEntity
 import com.agencia.envios.data.local.BagSummary
+import com.agencia.envios.data.local.ComboEntity
+import com.agencia.envios.data.local.ComboItemEntity
+import com.agencia.envios.data.local.ComboOrderEntity
+import com.agencia.envios.data.local.ComboOrderRow
 import com.agencia.envios.data.local.DeliveryEntity
 import com.agencia.envios.data.local.DeliveryPhotoEntity
+import com.agencia.envios.data.local.NotificationEntity
 import com.agencia.envios.data.local.OutboxEntity
 import com.agencia.envios.data.local.PackageEntity
 import com.agencia.envios.data.local.PackageRow
+import com.agencia.envios.data.local.RemittanceEntity
+import com.agencia.envios.data.local.RemittanceRow
+import com.agencia.envios.data.local.TrackingEventEntity
 import com.agencia.envios.data.prefs.SettingsRepository
 import com.agencia.envios.data.seed.DemoData
 import com.agencia.envios.data.seed.SeedData
@@ -36,10 +44,22 @@ class AppRepository(
     private val bagPackageDao = database.bagPackageDao()
     private val deliveryDao = database.deliveryDao()
     private val deliveryPhotoDao = database.deliveryPhotoDao()
+    private val remittanceDao = database.remittanceDao()
+    private val comboDao = database.comboDao()
+    private val trackingDao = database.trackingDao()
+    private val notificationDao = database.notificationDao()
     private val outboxDao = database.outboxDao()
 
     val packages: Flow<List<PackageRow>> = packageDao.observePackageRows()
     val bags: Flow<List<BagSummary>> = bagDao.observeSummaries()
+    val customers = database.customerDao().observeAll()
+    val recipients = database.recipientDao().observeAll()
+    val remittances: Flow<List<RemittanceRow>> = remittanceDao.observeRows()
+    val combos: Flow<List<ComboEntity>> = comboDao.observeCombos()
+    val comboItems: Flow<List<ComboItemEntity>> = comboDao.observeItems()
+    val comboOrders: Flow<List<ComboOrderRow>> = comboDao.observeOrderRows()
+    val notifications: Flow<List<NotificationEntity>> = notificationDao.observeAll()
+    val unreadNotifications: Flow<Int> = notificationDao.observeUnreadCount()
     val outboxCount: Flow<Int> = outboxDao.observeCount()
     val conflictCount: Flow<Int> = database.syncConflictDao().observeCount()
 
@@ -228,6 +248,173 @@ class AppRepository(
             )
         }
         return true
+    }
+
+    fun observeTracking(packageId: String): Flow<List<TrackingEventEntity>> =
+        trackingDao.observeByPackage(packageId)
+
+    // --- Remesas ---
+    suspend fun saveRemittance(
+        id: String?,
+        code: String,
+        customerId: String,
+        recipientId: String,
+        amountUsd: Double,
+        rate: Double,
+        feeUsd: Double,
+        notes: String?,
+    ): RemittanceEntity {
+        val now = nowIso()
+        val existing = id?.let { remittanceDao.getById(it) }
+        val amountCup = amountUsd * rate
+        val entity = RemittanceEntity(
+            id = existing?.id ?: UUID.randomUUID().toString(),
+            code = existing?.code ?: code,
+            customer_id = customerId,
+            recipient_id = recipientId,
+            amount_usd = amountUsd,
+            exchange_rate_id = existing?.exchange_rate_id,
+            exchange_rate_cup_per_usd = rate,
+            amount_cup = amountCup,
+            fee_usd = feeUsd,
+            total_usd = amountUsd + feeUsd,
+            delivered_cup = amountCup,
+            status = existing?.status ?: "pending",
+            payment_method = existing?.payment_method,
+            delivered_at = existing?.delivered_at,
+            delivered_by = existing?.delivered_by,
+            notes = notes?.trim()?.ifBlank { null },
+            created_at = existing?.created_at ?: now,
+            updated_at = now,
+            deleted_at = existing?.deleted_at,
+        )
+        database.withTransaction {
+            remittanceDao.insert(entity)
+            enqueue("remittances", entity.id, if (existing == null) "insert" else "update", JsonPayloads.remittancePayload(entity), now)
+        }
+        return entity
+    }
+
+    suspend fun updateRemittanceStatus(id: String, status: String) {
+        val existing = remittanceDao.getById(id) ?: return
+        val now = nowIso()
+        val updated = existing.copy(
+            status = status,
+            delivered_at = if (status == "delivered") now else existing.delivered_at,
+            updated_at = now,
+        )
+        database.withTransaction {
+            remittanceDao.update(updated)
+            enqueue("remittances", updated.id, "update", JsonPayloads.remittancePayload(updated), now)
+        }
+    }
+
+    // --- Combos ---
+    suspend fun saveComboOrder(
+        id: String?,
+        code: String,
+        comboId: String,
+        customerId: String,
+        recipientId: String,
+        quantity: Int,
+        priceUsd: Double,
+        actualCostUsd: Double,
+        notes: String?,
+    ): ComboOrderEntity {
+        val now = nowIso()
+        val existing = id?.let { comboDao.getOrder(it) }
+        val entity = ComboOrderEntity(
+            id = existing?.id ?: UUID.randomUUID().toString(),
+            code = existing?.code ?: code,
+            combo_id = comboId,
+            customer_id = customerId,
+            recipient_id = recipientId,
+            status = existing?.status ?: "requested",
+            quantity = quantity,
+            price_usd = priceUsd,
+            actual_cost_usd = actualCostUsd,
+            notes = notes?.trim()?.ifBlank { null },
+            purchased_at = existing?.purchased_at,
+            delivered_at = existing?.delivered_at,
+            created_at = existing?.created_at ?: now,
+            updated_at = now,
+            deleted_at = existing?.deleted_at,
+        )
+        database.withTransaction {
+            comboDao.insertOrder(entity)
+            enqueue("combo_orders", entity.id, if (existing == null) "insert" else "update", JsonPayloads.comboOrderPayload(entity), now)
+        }
+        return entity
+    }
+
+    suspend fun updateComboOrderStatus(id: String, status: String) {
+        val existing = comboDao.getOrder(id) ?: return
+        val now = nowIso()
+        val updated = existing.copy(
+            status = status,
+            purchased_at = if (status == "purchased" && existing.purchased_at == null) now else existing.purchased_at,
+            delivered_at = if (status == "delivered") now else existing.delivered_at,
+            updated_at = now,
+        )
+        database.withTransaction {
+            comboDao.updateOrder(updated)
+            enqueue("combo_orders", updated.id, "update", JsonPayloads.comboOrderPayload(updated), now)
+        }
+    }
+
+    // --- Tracking ---
+    suspend fun addTrackingEvent(packageId: String, type: String, location: String?, description: String?) {
+        val now = nowIso()
+        val event = TrackingEventEntity(
+            id = UUID.randomUUID().toString(),
+            package_id = packageId,
+            type = type,
+            description = description?.trim()?.ifBlank { null },
+            location = location?.trim()?.ifBlank { null },
+            latitude = null,
+            longitude = null,
+            photo_path = null,
+            created_by = null,
+            occurred_at = now,
+            created_at = now,
+            updated_at = now,
+        )
+        database.withTransaction {
+            trackingDao.insert(event)
+            enqueue("tracking_events", event.id, "insert", JsonPayloads.trackingEventPayload(event), now)
+        }
+    }
+
+    // --- Notificaciones ---
+    suspend fun createNotification(title: String, message: String, type: String, role: String?, url: String?) {
+        val now = nowIso()
+        val notification = NotificationEntity(
+            id = UUID.randomUUID().toString(),
+            staff_id = null,
+            role = role?.trim()?.ifBlank { null },
+            title = title.trim(),
+            message = message.trim(),
+            type = type,
+            url = url?.trim()?.ifBlank { null },
+            read_at = null,
+            data = null,
+            created_at = now,
+            updated_at = now,
+        )
+        database.withTransaction {
+            notificationDao.insert(notification)
+            enqueue("notifications", notification.id, "insert", JsonPayloads.notificationPayload(notification), now)
+        }
+    }
+
+    suspend fun markNotificationRead(id: String) {
+        val existing = notificationDao.getById(id) ?: return
+        val now = nowIso()
+        val updated = existing.copy(read_at = now, updated_at = now)
+        database.withTransaction {
+            notificationDao.update(updated)
+            enqueue("notifications", updated.id, "update", JsonPayloads.notificationPayload(updated), now)
+        }
     }
 
     suspend fun pendingOutbox(): Int = outboxDao.count()
