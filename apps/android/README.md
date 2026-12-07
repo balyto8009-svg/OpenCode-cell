@@ -28,9 +28,9 @@ Versiones fijadas en `gradle/libs.versions.toml`: Kotlin 2.1.20, KSP 2.1.20-1.0.
 2. **Detalle de bulto**: datos del bulto, paquetes asignados y acción “Marcar llegada” (actualiza paquetes y encola cambios).
 3. **Reparto**: paquetes en destino/en reparto, agrupados por `reparto` con filtro por zona.
 4. **Remesas**: crear remesa (cliente/destinatario/monto/tasa/comisión), ver estado y marcar pagada/entregada/cancelada.
-5. **Combos**: crear orden de combo (combo/cliente/destinatario/cantidad/precio), ver estado y avanzar flujo.
+5. **Combos**: crear combo y artículos (CRUD básico), crear orden de combo y avanzar flujo.
 6. **Avisos**: notificaciones internas, crear aviso y marcar leído.
-7. **Entregas/Mapa (rutas)**: pantallas existentes para entrega con foto sellada y mapa/exportación GPX.
+7. **Entregas/Mapa (rutas)**: entrega con foto sellada, mapa/exportación GPX y tracking por paquete (agregar/ver eventos).
 8. **Ajustes**: URL y clave anon de Supabase, nombre del repartidor, sync manual, estado/conflictos, importar o borrar `holguin.mbtiles` y cargar datos de ejemplo.
 
 ## Modelo local
@@ -82,8 +82,8 @@ También puedes abrir `apps/android` en Android Studio. Necesitas JDK 17, Androi
 
 - No compilado en este entorno (falta JDK/Android SDK). Compilar en Android Studio.
 - Tasas de cambio (`exchange_rates`): UI/gestión pendiente a propósito hasta integrar la API de El Toque.
-- Tracking de paquetes en UI Android: entidad/sync listos; falta pantalla de detalle por paquete.
-- Combos: catálogo se sincroniza/visualiza para ordenar; falta CRUD completo de catálogo en Android (se crea desde escritorio).
+- Tracking de paquetes: ya se puede agregar/ver en detalle de entrega; falta vista dedicada por paquete fuera de entrega.
+- Combos: CRUD básico en Android (crear combo/artículos y marcar comprado); falta edición/eliminación completa.
 - Fotos de entrega: se sincroniza metadata, no el archivo a Supabase Storage.
 - RLS/Auth por rol pendiente (políticas de desarrollo).
 
