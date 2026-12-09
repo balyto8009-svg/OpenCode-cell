@@ -18,6 +18,13 @@ apps/android/**/build/
 *.apk
 *.aab
 
+# IDE
+.idea/
+.vscode/
+
+# Exportaciones de chats de OpenCode
+opencode-chat-*.json
+
 # Sistema
 .DS_Store
 Thumbs.db
