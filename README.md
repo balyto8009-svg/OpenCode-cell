@@ -73,7 +73,7 @@ migración 0004 en Supabase real, RLS por rol e importación saneada de datos Mi
 ## Requisitos
 
 - Node.js 20 o superior y npm.
-- Para compilar el escritorio: Rust (`rustup`), Visual Studio Build Tools con C++ y WebView2 (Windows).
+- Para compilar el escritorio: Rust (`rustup`) y WebView2 (Windows). El enlace puede hacerse con Visual Studio Build Tools (C++) o con la toolchain GNU + MinGW-w64.
 - Para Android: JDK 17, Android Studio/SDK.
 
 ## Poner en marcha el escritorio (modo navegador)
@@ -93,7 +93,21 @@ npm run tauri:dev      # desarrollo con ventana nativa
 npm run tauri:build    # instalador
 ```
 
-> En este entorno de trabajo no hay Rust ni JDK instalados y la red no permitió ejecutar `npm install`, así que la compilación y la vista previa se harán en tu equipo. El código queda preparado.
+Requiere Rust, WebView2 y un enlazador de C++. Con Visual Studio Build Tools (carga “Desarrollo para el escritorio con C++”) funciona tal cual.
+
+En este equipo no hay MSVC, así que se compila con la toolchain GNU de Rust y MinGW-w64:
+
+```powershell
+rustup toolchain install stable-x86_64-pc-windows-gnu
+rustup target add x86_64-pc-windows-gnu
+# MinGW-w64 (WinLibs UCRT) descomprimido en D:\tools\mingw64
+$env:Path = "D:\tools\mingw64\bin;$env:Path"
+$env:RUSTUP_TOOLCHAIN = "stable-x86_64-pc-windows-gnu"
+cd apps/desktop
+npx tauri build --target x86_64-pc-windows-gnu --no-bundle
+```
+
+El ejecutable queda en `apps/desktop/src-tauri/target/x86_64-pc-windows-gnu/release/agencia-envios.exe`. Hace falta que `~/.cargo/config.toml` apunte el linker del target GNU a `x86_64-w64-mingw32-gcc.exe`. Se usa `--no-bundle` porque el instalador NSIS/WiX no está probado con GNU.
 
 ## Compilar la app Android
 
@@ -102,7 +116,7 @@ cd apps/android
 ./gradlew assembleDebug
 ```
 
-Requiere JDK 17, Android SDK 35 y `local.properties`. La app Android tampoco se compiló en este entorno por falta de JDK/SDK.
+Requiere JDK 17, Android SDK 35 y `local.properties`. Los detalles del entorno Windows (mirrors y SDK) están en `apps/android/README.md`; falta probarla en un dispositivo.
 
 ## Configurar Supabase
 
@@ -127,7 +141,7 @@ Requiere JDK 17, Android SDK 35 y `local.properties`. La app Android tampoco se 
 
 ## Siguientes pasos
 
-1. Compilar/probar la app Android en Android Studio y ajustar versiones o permisos según el dispositivo.
+1. Probar la app Android en un dispositivo o emulador y ajustar versiones o permisos según el equipo.
 2. Probar la sincronización real contra un proyecto Supabase (push/pull/conflictos).
 3. Subida de fotos a Supabase Storage (las fotos quedan locales por ahora).
 4. Autenticación y roles en Supabase (sustituir las políticas RLS abiertas).
