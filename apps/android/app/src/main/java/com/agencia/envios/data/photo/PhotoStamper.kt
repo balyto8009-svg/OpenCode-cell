@@ -108,12 +108,12 @@ object PhotoStamper {
 
         val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
-            textSize = textSize * 1.15f
+            this.textSize = textSize * 1.15f
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
-            textSize = textSize
+            this.textSize = textSize
             typeface = Typeface.DEFAULT
         }
 

@@ -4,7 +4,7 @@ Aplicación de campo para Holguín: recepción de bultos, separación por repart
 
 ## Estado actual
 
-El código Kotlin está implementado, pero **no se ha compilado en este entorno**: aquí no hay JDK ni Android SDK. Ábrelo en Android Studio con JDK 17 y SDK 35 para compilar y probar.
+`assembleDebug` compila correctamente en Windows (2026-12-12) con JDK 21, Android SDK 35 y Gradle 8.11.1. Genera `app/build/outputs/apk/debug/app-debug.apk` (~22 MB). Aún no se ha instalado ni probado en un dispositivo físico.
 
 ## Stack utilizado
 
@@ -76,18 +76,26 @@ cd apps/android
 ./gradlew assembleDebug
 ```
 
-También puedes abrir `apps/android` en Android Studio. Necesitas JDK 17, Android SDK 35 y `local.properties` con `sdk.dir`.
+También puedes abrir `apps/android` en Android Studio. Necesitas JDK 17 o superior, Android SDK 35 y `local.properties` con `sdk.dir`.
+
+Notas de este entorno (Windows, red que bloquea `dl.google.com`):
+
+- `JAVA_HOME` apuntando al JBR de Android Studio: `C:\Program Files\Android\Android Studio\jbr`.
+- `settings.gradle.kts` consulta Maven Central y el espejo de Aliyun antes que `google()`, porque Gradle aborta la resolución cuando un repositorio responde 5xx.
+- La plataforma `android-35` se instaló manualmente desde el espejo de Tencent (`platform-35_r02.zip`) en `%LOCALAPPDATA%\Android\Sdk\platforms\android-35`.
+- Si algún JAR grande queda truncado por cortes de red, Gradle falla con `zip END header not found`; hay que borrar ese archivo de `~/.gradle/caches/modules-2/files-2.1/...` y volver a compilar.
+- Los esquemas de Room se exportan a `app/schemas/` (versionados en Git).
 
 ## Limitaciones pendientes
 
-- No compilado en este entorno (falta JDK/Android SDK). Compilar en Android Studio.
+- Falta instalar el APK y probarlo en un dispositivo/emulador real.
 - Tasas de cambio (`exchange_rates`): UI/gestión pendiente a propósito hasta integrar la API de El Toque.
 - Tracking de paquetes: ya se puede agregar/ver en detalle de entrega; falta vista dedicada por paquete fuera de entrega.
 - Combos: CRUD básico en Android (crear combo/artículos y marcar comprado); falta edición/eliminación completa.
 - Fotos de entrega: se sincroniza metadata, no el archivo a Supabase Storage.
 - RLS/Auth por rol pendiente (políticas de desarrollo).
 
-- Compilación y pruebas en dispositivo/emulador (no hechas aquí).
+- Pruebas en dispositivo/emulador (no hechas todavía).
 - Subida real de fotos a Supabase Storage.
 - Autenticación y RLS por rol (las políticas actuales son abiertas, solopara desarrollo).
 - Foto de documentación del contenido del bulto desde Android (por ahora se usa la foto del paquete y la etiqueta del escritorio).

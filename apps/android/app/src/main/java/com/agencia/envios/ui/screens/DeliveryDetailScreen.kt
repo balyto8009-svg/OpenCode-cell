@@ -223,7 +223,7 @@ fun DeliveryDetailScreen(
         }
 
         val canDeliver = row.status == "arrived" || row.status == "out_for_delivery"
-        val deliveredAt = delivery?.deliveredAt ?: row.deliveredAt
+        val deliveredAt = delivery?.delivered_at ?: row.deliveredAt
 
         LazyColumn(
             modifier = Modifier
@@ -235,7 +235,7 @@ fun DeliveryDetailScreen(
             item {
                 DeliveryHeaderCard(
                     row = row,
-                    deliveryPerson = delivery?.deliveryPerson ?: row.deliveryPerson,
+                    deliveryPerson = delivery?.delivery_person ?: row.deliveryPerson,
                     notes = delivery?.notes,
                     deliveredAt = deliveredAt,
                 )
